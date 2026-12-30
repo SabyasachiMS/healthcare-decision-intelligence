@@ -1,0 +1,43 @@
+year,brand,gnrc,is_primary,obs_hcps_all,obs_onc_md,obs_nppa,obs_other,pct_nppa,pct_non_onc_md
+2022,Ibrance,Palbociclib,True,4283,3299,694,290,16.2,22.97
+2022,Tagrisso,Osimertinib Mesylate,True,2021,1584,256,181,12.67,21.62
+2022,Pomalyst,Pomalidomide,True,2640,2090,389,161,14.73,20.83
+2022,Brukinsa,Zanubrutinib,True,688,534,82,72,11.92,22.38
+2022,Verzenio,Abemaciclib,True,1112,883,148,81,13.31,20.59
+2022,Cabometyx,Cabozantinib S-Malate,True,1142,908,155,79,13.57,20.49
+2022,Lynparza,Olaparib,True,1077,723,211,143,19.59,32.87
+2022,Lenvima,Lenvatinib Mesylate,True,720,541,101,78,14.03,24.86
+2022,Lumakras,Sotorasib,True,139,110,15,14,10.79,20.86
+2022,Tibsovo,Ivosidenib,True,104,73,21,10,20.19,29.81
+2022,Retevmo,Selpercatinib,True,87,70,5,12,5.75,19.54
+2022,Pemazyre,Pemigatinib,True,38,34,1,3,2.63,10.53
+2022,Calquence,Acalabrutinib,False,2327,1864,315,148,13.54,19.9
+2022,Calquence,Acalabrutinib Maleate,False,136,110,17,9,12.5,19.12
+2023,Ibrance,Palbociclib,True,4134,3119,704,311,17.03,24.55
+2023,Tagrisso,Osimertinib Mesylate,True,2186,1658,299,229,13.68,24.15
+2023,Pomalyst,Pomalidomide,True,2413,1834,397,182,16.45,24.0
+2023,Brukinsa,Zanubrutinib,True,1819,1439,237,143,13.03,20.89
+2023,Verzenio,Abemaciclib,True,1687,1295,271,121,16.06,23.24
+2023,Cabometyx,Cabozantinib S-Malate,True,1235,958,178,99,14.41,22.43
+2023,Lynparza,Olaparib,True,1048,702,192,154,18.32,33.02
+2023,Lenvima,Lenvatinib Mesylate,True,898,674,126,98,14.03,24.94
+2023,Lumakras,Sotorasib,True,191,148,21,22,10.99,22.51
+2023,Tibsovo,Ivosidenib,True,148,97,29,22,19.59,34.46
+2023,Retevmo,Selpercatinib,True,104,79,7,18,6.73,24.04
+2023,Pemazyre,Pemigatinib,True,32,29,2,1,6.25,9.38
+2023,Calquence,Acalabrutinib,False,25,21,4,0,16.0,16.0
+2023,Calquence,Acalabrutinib Maleate,False,2980,2318,459,203,15.4,22.21
+2024,Ibrance,Palbociclib,True,4236,3108,833,295,19.66,26.63
+2024,Tagrisso,Osimertinib Mesylate,True,2794,2137,411,246,14.71,23.51
+2024,Pomalyst,Pomalidomide,True,2972,2245,513,214,17.26,24.46
+2024,Brukinsa,Zanubrutinib,True,3905,3024,594,287,15.21,22.56
+2024,Verzenio,Abemaciclib,True,2384,1802,413,169,17.32,24.41
+2024,Cabometyx,Cabozantinib S-Malate,True,1460,1136,210,114,14.38,22.19
+2024,Lynparza,Olaparib,True,1320,890,270,160,20.45,32.58
+2024,Lenvima,Lenvatinib Mesylate,True,982,723,149,110,15.17,26.37
+2024,Lumakras,Sotorasib,True,241,195,26,20,10.79,19.09
+2024,Tibsovo,Ivosidenib,True,276,181,52,43,18.84,34.42
+2024,Retevmo,Selpercatinib,True,150,109,21,20,14.0,27.33
+2024,Pemazyre,Pemigatinib,True,40,33,6,1,15.0,17.5
+2024,Calquence,Acalabrutinib,False,2,2,0,0,0.0,0.0
+2024,Calquence,Acalabrutinib Maleate,False,3960,3016,694,250,17.53,23.84

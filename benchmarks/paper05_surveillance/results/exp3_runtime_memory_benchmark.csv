@@ -1,0 +1,10 @@
+state_size,method,mean_runtime_ms,peak_memory_kb
+"Small state (n=40, M=12, S=45)",Sharp Bounds (Closed-Form),0.024,0.2
+"Small state (n=40, M=12, S=45)",Capped Raking (2D Tilt),5.822,35.5
+"Small state (n=40, M=12, S=45)",Exact 2D-DP (Tilted 2D-FFT),38.613,197.9
+"Medium state (n=250, M=65, S=240)",Sharp Bounds (Closed-Form),0.03,0.2
+"Medium state (n=250, M=65, S=240)",Capped Raking (2D Tilt),9.846,187.5
+"Medium state (n=250, M=65, S=240)",Exact 2D-DP (Tilted 2D-FFT),217.242,3053.6
+"Large state (n=1200, M=220, S=850)",Sharp Bounds (Closed-Form),0.033,0.3
+"Large state (n=1200, M=220, S=850)",Capped Raking (2D Tilt),15.986,879.6
+"Large state (n=1200, M=220, S=850)",Exact 2D-DP (Tilted 2D-FFT),1056.35,42763.9

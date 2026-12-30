@@ -1,0 +1,190 @@
+# Healthcare Decision Intelligence (`hdi`)
+
+[![CI](https://github.com/SabyasachiMS/healthcare-decision-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/SabyasachiMS/healthcare-decision-intelligence/actions/workflows/ci.yml)
+[![v0.3.0 Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25776021.svg)](https://doi.org/10.5281/zenodo.25776021)
+[![Surveillance White Paper DOI](https://img.shields.io/badge/Surveillance%20White%20Paper-10.5281%2Fzenodo.25776035-0E6251.svg)](https://doi.org/10.5281/zenodo.25776035)
+[![Targeting White Paper DOI](https://img.shields.io/badge/Targeting%20White%20Paper-10.5281%2Fzenodo.25735435-1B4F72.svg)](https://doi.org/10.5281/zenodo.25735435)
+[![MMM White Paper DOI](https://img.shields.io/badge/MMM%20White%20Paper-10.5281%2Fzenodo.25705342-006D5B.svg)](https://doi.org/10.5281/zenodo.25705342)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0005--8971--8469-A6CE39.svg)](https://orcid.org/0009-0005-8971-8469)
+
+**Healthcare Decision Intelligence (`hdi`)** is an open-source, modular Python analytical framework for high-stakes statistical modeling, uncertainty-aware resource allocation, cold-start prescriber targeting, partial-identification bounds, and measurement-error calibration in healthcare and specialty pharmaceutical commercial analytics.
+
+All datasets, benchmarks, and simulations in this repository use **generalized synthetic promotional ecosystems** and **publicly available, pseudonymized U.S. federal CMS Medicare Part D and Open Payments files**. Zero proprietary, client-level, employer-confidential, or patient-level (PHI) data are included, and no unpublished manuscripts or preprints are hosted in this repository.
+
+---
+
+## Framework Architecture & Roadmap
+
+| Module | Package Path | Methodological Focus | Status |
+| :--- | :--- | :--- | :--- |
+| **Module 01: Adaptive Bayesian MMM & PUA-Opt** | `hdi.mmm` | Account–quarter Negative Binomial MMM, Schur-complement nuisance profiling, Empirical-Bayes scalar & pillar-adaptive Power Priors (`EB-PP-MMM` / `CA-PP-MMM`), delta-method Posterior Uncertainty-Aware budget optimization (`PUA-Opt`), Strategic Deep-Dives, and Partial Audit Regression Calibration (`Audit-RC`). | **Released (`v0.1.0`)** |
+| **Module 02: Cold-Start Oncology Targeting & Partial-ID Bounds** | `hdi.targeting` | Similarity-weighted multi-analog transfer with prior-odds recalibration & adaptive fallback, Theorem 1 MNAR promotional-proxy attenuation, Theorem 2 binary-outcome-feasible sharp partial-identification bounds with strict empty-set diagnostics, zero-division MNAR hybrid uplift (`ExactMNARHybridUpliftV2`), and exact Jin & Candès (2026, Eq. 6) weighted conformal selection (`jin_candes_2026_wcs`). | **Released (`v0.2.0`)** |
+| **Module 03: Suppressed Geographic Surveillance & Sharp Disclosure Bounds** | `hdi.surveillance` | Exact discrete identified sets & closed-form sharp disclosure bounds under joint $(S_s, M_s)$ conservation and cap $U = 10$ (assumption-minimal Frame C + unknown-RUCA propagation + conditional Frames A/B), Left-Censored NB/ZINB GLMs with exact gradients, saddlepoint-tilted capped raking & exact binary-tree 2D-FFT bivariate generating-function posterior (2D-DP), Bayesian Local-FDR screening, and unified master primary-and-complementary cross-file suppression. | **Released (`v0.3.0`)** |
+| **Module 04: Oncology Early-Adopter Benchmark Suite** | `hdi.adoption` | Large-scale multi-launch benchmark comparing simple same-cancer prescribing counts against composite scores across public Medicare launches. | Planned (`v0.4.0`) |
+
+---
+
+## Installation
+
+Install directly from GitHub or locally in editable mode:
+
+```bash
+git clone https://github.com/SabyasachiMS/healthcare-decision-intelligence.git
+cd healthcare-decision-intelligence
+pip install -e ".[dev]"
+pytest -v
+```
+
+---
+
+## Module 03 Quickstart (`hdi.surveillance` — `v0.3.0`)
+
+```python
+import numpy as np
+from hdi.surveillance import (
+    capped_raking_baseline,
+    compute_censored_pmf_matrix,
+    compute_sharp_disclosure_bounds,
+    exact_2d_dp_constrained_posterior,
+)
+
+# 1. Closed-form sharp disclosure bounds (Proposition 2) under joint (S_s, M_s) conservation & cap U = 10
+bounds = compute_sharp_disclosure_bounds(S_s=38, M_s=4, n_R=2, n_U=5, U=10)
+print(f"Feasible={bounds['feasible']} | Sharp hidden rural claims: [{bounds['S_R_min']}, {bounds['S_R_max']}]")
+
+# 2. Saddlepoint-tilted Capped Raking vs. Exact 2D-DP conditional posterior
+mu = np.array([3.5, 4.2, 2.8, 5.1, 4.8, 3.9, 4.4])
+is_rural = np.array([True, True, False, False, False, False, False])
+W = compute_censored_pmf_matrix(mu, r=0.5, U=10)
+rk = capped_raking_baseline(W, is_rural, M_s=4, S_s=22, U=10)
+dp = exact_2d_dp_constrained_posterior(W, is_rural, M_s=4, S_s=22, U=10)
+print(f"Capped Raking E[S_R]={rk['mean_S_R']:.2f} | Exact 2D-DP E[S_R|E_s]={dp['mean_S_R']:.2f} (95% CI: {dp['ci95_S_R']})")
+```
+
+### Visual Overview (`hdi.surveillance` — `v0.3.0`)
+
+![Sharp Disclosure Bounds vs LC-NB and LC-ZINB 2024](docs/figures/surveillance/fig3_sharp_bounds_and_2ddp_2024.png)
+
+---
+
+## Module 02 Quickstart (`hdi.targeting` — `v0.2.0`)
+
+```python
+import numpy as np
+from hdi.targeting import (
+    ColdStartV2Config,
+    ExactMNARHybridUpliftV2,
+    compute_mnar_partial_id_bounds,
+    generate_coldstart_ecosystem_v2,
+    jin_candes_2026_wcs,
+)
+
+# 1. Compute binary-outcome-feasible sharp partial-identification bounds (Theorem 2)
+bounds = compute_mnar_partial_id_bounds(
+    tau_proxy=np.array([0.0344]),
+    pz_hat=np.array([0.1825]),
+    rho_low=np.array([0.20]),
+    rho_high=np.array([0.40]),
+    eps_max=0.005,
+    e_max=1.0,
+    kappa_min=0.0,
+    p1_hat=np.array([0.0467]),
+    p0_hat=np.array([0.0123]),
+)
+print("Prior inconsistent (strict identified set empty):", bool(bounds["prior_inconsistent"][0]))
+print("Strict sharp bounds [tau_L, tau_U]:", bounds["tau_L"][0], bounds["tau_U"][0])
+print("Separate relaxed sensitivity bounds:", bounds["tau_L_relaxed"][0], bounds["tau_U_relaxed"][0])
+
+# 2. Fit zero-division MNAR Hybrid Uplift Learner on a simulated cold-start oncology ecosystem
+cfg = ColdStartV2Config(n_hcp_per_analog=400, n_hcp_target=500, seed=42)
+eco = generate_coldstart_ecosystem_v2(cfg)
+learner = ExactMNARHybridUpliftV2(use_mnar_correction=True, seed=42).fit(
+    eco["analogs"], analog_weights=np.array([0.4, 0.3, 0.2, 0.1]), rho_amc=0.08, rho_comm=0.32
+)
+tau_hat = learner.predict_tau(eco["target"]["X"], eco["target"]["is_amc"])
+print(f"LOAO-tuned blend alpha={learner.blend_alpha:.2f} | mean predicted uplift={tau_hat.mean():.4f}")
+
+# 3. Exact Jin & Candes (2026, Biometrika, Eq. 6) Weighted Conformal Selection
+rng = np.random.default_rng(7)
+x_cal, x_test = rng.normal(0.0, 1.0, (200, 1)), rng.normal(0.5, 1.0, (80, 1))
+y_cal = 0.7 * x_cal[:, 0] + rng.normal(0.0, 0.5, 200)
+sel = jin_candes_2026_wcs(
+    X_cal=x_cal, eiv_hat_cal=x_cal[:, 0], eiv_eval_cal=y_cal,
+    X_test=x_test, eiv_hat_test=x_test[:, 0], c0=0.4, q_fdr=0.20, k_cap=25,
+)
+print(f"Selected {len(sel['selected_idx'])} capacity-capped targets (uncapped={len(sel['uncapped_idx'])})")
+```
+
+### Visual Overview (`hdi.targeting` — `v0.2.0`)
+
+![Real CMS Ranking vs Calibration & Open Payments Partial-ID Bounds](docs/figures/targeting/fig6_exp5_v2_real_cms_and_openpayments.png)
+
+### Key Verified Empirical Findings (`hdi.targeting` — 12,434 CMS Oncologists & 39,420 Linked Open Payments Transfers)
+
+| Benchmark Audit | Key Quantitative Result | Reproducible Output |
+| :--- | :--- | :--- |
+| **Real Medicare Ranking vs. Calibration (6 Primary Launches)** | Simple same-tumor 2022 counts rank early adopters best on average (**ROC-AUC 0.799**, PR-AUC `0.097`), whereas `MACT-Transfer-Adaptive` (`0.771`) avoids severe Brier Skill blow-ups (**+1.24%** mean BSS vs. **−6.60%** for fixed-slope counts and **−17.09%** for slope-calibrated counts; ECE `5.19×10⁻³`). Both fail in calibration on 2 small exploratory novel-tumor launches (`n = 13–14`). | `benchmarks/paper04_targeting/results/exp5a_real_cms_6launches_summary.csv` |
+| **Reconciled CMS Open Payments & Theorem 2 Sharp Bounds** | `78,253` raw API rows reconcile to **`39,420`** oncology-linked transfers across 10 drugs. Enforcing binary-outcome feasibility (`0 ≤ μ₀, μ₁ ≤ 1`) returns strict empty sets when priors are falsified (up to **36.0%** inconsistent on Momelotinib); 50-replicate refit-bootstrap 95% CIs never establish a strictly positive promotional effect on any drug. | `benchmarks/paper04_targeting/results/exp5b_real_openpayments_bounds.csv` |
+| **Controlled Simulation Audit (10 Comparators & Clipping Sensitivity)** | Supplying base reporting rates (`8%/32%`) to `MACT-MNAR` & `PU-IPW`, `MACT-MNAR` cuts community bias and achieves Holm-significant ranking gains over 2/10 comparators (setting-dependent on clipping); cuts CATE RMSE **~3×** vs. unclipped `PU-IPW` (`0.122 vs. 0.332` at 9% sparsity). | `benchmarks/paper04_targeting/results/exp1_main_v2_summary.csv` |
+| **Exact Jin & Candès (2026, Eq. 6) Conformal Selection** | Verified bit-for-bit against an independent brute-force Eq. (6) reference and oracle covariate-shift FDR (`≤ q`); on estimated weights and pseudo-outcomes, yielded **no practical empirical gain** over Naive Weighted BH. | `benchmarks/paper04_targeting/results/exp4_conformal_wcs_v2.csv` |
+
+---
+
+## Module 01 Quickstart (`hdi.mmm` — `v0.1.0`)
+
+```python
+from hdi.mmm import (
+    AdaptivePowerPriorMMM,
+    AuditRegressionCalibrator,
+    MMMScenarioConfig,
+    PUAOptimizer,
+    generate_panel_data,
+)
+
+cfg = MMMScenarioConfig(
+    shift_severity=1.0,
+    shift_type="heterogeneous",
+    underreport_territory_frac=0.52,
+    underreport_capture_rate=0.45,
+)
+panel = generate_panel_data(cfg, seed=42)
+calibrator = AuditRegressionCalibrator(shrinkage_alpha=0.80)
+panel["x_cal"] = calibrator.calibrate_exposures(panel["x_obs"], panel["account_capture"])
+model = AdaptivePowerPriorMMM(mode="scalar_eb").fit_panel(panel, cfg, x_key="x_cal")
+opt = PUAOptimizer(risk_aversion_eta=1.0).optimize(model, panel, cfg, x_key="x_cal")
+print(f"Expected 3-Yr Profit Gain: +${opt.expected_gain_m:.2f}M (Posterior SD: ${opt.posterior_sd_gain_m:.2f}M)")
+```
+
+See the runnable walkthrough notebook in [`notebooks/01_adaptive_mmm_quickstart.ipynb`](notebooks/01_adaptive_mmm_quickstart.ipynb) and full `hdi.mmm` benchmark results in `benchmarks/results/`.
+
+---
+
+## Citation & Zenodo Archiving
+
+This repository is permanently archived on **Zenodo** with automated DOI versioning:
+- **All-Versions Concept DOI:** [`10.5281/zenodo.25704446`](https://doi.org/10.5281/zenodo.25704446)
+- **Version `v0.2.0` Software DOI (`hdi.targeting` + `hdi.mmm`):** [`10.5281/zenodo.25735422`](https://doi.org/10.5281/zenodo.25735422)
+- **Technical White Paper (`hdi.targeting`):** [`10.5281/zenodo.25735435`](https://doi.org/10.5281/zenodo.25735435)
+- **Version `v0.1.0` Software DOI (`hdi.mmm`):** [`10.5281/zenodo.25704447`](https://doi.org/10.5281/zenodo.25704447)
+- **Technical White Paper (`hdi.mmm`):** [`10.5281/zenodo.25705342`](https://doi.org/10.5281/zenodo.25705342)
+
+```bibtex
+@software{das_choudhury_2026_hdi_v020,
+  author       = {Das Choudhury, Sabyasachi},
+  title        = {Healthcare Decision Intelligence (HDI): Adaptive Power-Prior Bayesian MMM (hdi.mmm) and Cold-Start Oncology Targeting, Sharp Partial-Identification Bounds, and Weighted Conformal Selection (hdi.targeting)},
+  year         = 2026,
+  version      = {0.2.0},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25735422},
+  url          = {https://doi.org/10.5281/zenodo.25735422}
+}
+```
+
+---
+
+## Author & Governance Notice
+
+- **Author:** Sabyasachi Das Choudhury — Georgia Institute of Technology, Atlanta, GA, USA ([ORCID: 0009-0005-8971-8469](https://orcid.org/0009-0005-8971-8469))
+- **Competing Interests & Data Governance:** The author is employed as a healthcare data scientist providing commercial analytics services to biopharmaceutical organizations. All code and benchmarks in this repository use exclusively publicly available U.S. federal CMS datasets and synthetic simulations, with zero proprietary client data, employer data, or PHI. All automated CI runs enforce strict governance checks (`test_governance_zero_confidential_identifiers` and `test_cms_v3_dataset_integrity_and_no_manuscript_leak`).

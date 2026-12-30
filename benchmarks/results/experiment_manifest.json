@@ -1,0 +1,44 @@
+{
+  "total_runtime_sec": 217.4,
+  "n_workers": 4,
+  "cms_empirical_summary": {
+    "n_providers": 12931,
+    "mean_tot_clms": 908.5087773567396,
+    "median_tot_clms": 688.0,
+    "iqr_tot_clms": 1011.0,
+    "p90_tot_clms": 1948.0,
+    "p99_tot_clms": 3929.9000000000124,
+    "log_mean": 6.280037111967384,
+    "log_sd": 1.2093626767855283,
+    "cv_tot_clms": 1.0390231271154375,
+    "gini_tot_clms": 0.4773621701085765,
+    "top10_pct_volume_share": 0.31012603329932165,
+    "n_with_unmasked_brand_clms": 9432,
+    "median_brnd_clms": 159.0,
+    "log_sd_brnd_clms": 1.0558349289935016
+  },
+  "snis_summary": {
+    "mean_ess": 2191.1093853881875,
+    "mean_ess_fraction": 0.7303697951293958,
+    "max_abs_beta_mean_diff_median": 0.0024137086031674193,
+    "max_abs_beta_mean_diff_max": 0.004148334622542049,
+    "mean_rel_sd_diff_avg": 0.01048081875335771
+  },
+  "sha256_checksums": {
+    "exp1_minimax_regret_summary.csv": "4279d3926c73e1a94fa7c588f011e40112c932277a4e52cf0b78881d5bbc1e0c",
+    "exp1_paired_tests.csv": "7704e46a689cf47035e3b00915f55211708fcbde45dbf82dc8c9f75fc827dd95",
+    "exp1_paired_tests_capp_pua.csv": "b9a5a0feaf60ee5724d4871cb49af33f9a05c57c2bff36d9d75c624cc11b8bd4",
+    "exp1_paired_tests_ebpp_pua.csv": "9e9eb3145c3f0a0e59d3e25fb09188e92b62674fa16dc8f80e7b0a9e9a5a9380",
+    "exp1_regime_shifts_raw.csv": "5c1841ceda7af24bb06bf8b3d66286cca59d2c0990d787892678afca636b1c5d",
+    "exp1_regime_shifts_summary.csv": "11f83ef0d06d79f02fcc65df9afdb784a649efb1901d8e2fd92f230f2d51b8e0",
+    "exp2_horizon_collinearity_raw.csv": "1f7296c341a318b59ef10eb1440e1dbc16287eb9469138707a1ecd06c6e9594b",
+    "exp2_horizon_collinearity_summary.csv": "abfeba076e1bed959178ea1ac70d20b92a64e31eee035c7a59132ae5bf6747d9",
+    "exp3_crm_measurement_error_raw.csv": "f8751abd7618d6fdbfa412dda683e4e6a4f5aeffaef0faa9591f6d17e71fd184",
+    "exp3_crm_measurement_error_summary.csv": "85d9720e92509c0f871204c800cadc9b3e3556acb4d85630e4baa4557ae4e83e",
+    "exp4_cms_empirical_raw.csv": "a4f040c92adfb9dce097335722adccb7bd4673bb6fc4ac93df480cafb5dc6a2e",
+    "exp4_cms_empirical_summary.csv": "702c356c61ce3c90491ba6a95e511657689d14f3340599c2dd74d498b6ce202e",
+    "exp4_paired_tests.csv": "feaa319dc39c648bbe3d2ea59306051305aa9ffffa12fae0929329b5b8f0cc7c",
+    "exp4_paired_tests_ebpp_pua.csv": "a9f3c7f09a2c725ed75ebdbfc1488fcefbd0121e6edf6e03b46f32da65d4b8ae",
+    "exp5_snis_verification.csv": "04f78896f340448d579bada3e87416c33960aae0f8eff759c4cb9d51fffb0987"
+  }
+}

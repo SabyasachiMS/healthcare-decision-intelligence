@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+title: "Healthcare Decision Intelligence (HDI): Adaptive Bayesian MMM (hdi.mmm), Cold-Start Oncology Targeting (hdi.targeting), and Suppressed Geographic Surveillance & Sharp Disclosure Bounds (hdi.surveillance)"
+message: "If you use this software or benchmark suite in your research or commercial modeling, please cite it using the metadata below."
+type: software
+version: "0.3.0"
+doi: "10.5281/zenodo.25776021"
+date-released: "2026-12-29"
+license: MIT
+repository-code: "https://github.com/SabyasachiMS/healthcare-decision-intelligence"
+authors:
+  - family-names: "Das Choudhury"
+    given-names: "Sabyasachi"
+    affiliation: "Georgia Institute of Technology, Atlanta, GA, USA"
+    orcid: "https://orcid.org/0009-0005-8971-8469"
+    email: "sabya.c19@gmail.com"
+keywords:
+  - healthcare decision intelligence
+  - cold-start targeting
+  - probability calibration
+  - partial identification
+  - treatment misclassification
+  - weighted conformal selection
+  - marketing mix modeling
+  - Bayesian power prior
+  - pharmaceutical resource allocation
+  - statistical disclosure control
+  - capped raking
+  - Medicare Part D
+  - rural oncology

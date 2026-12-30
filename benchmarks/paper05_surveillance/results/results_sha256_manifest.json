@@ -1,0 +1,82 @@
+{
+  "cms_workforce_ratio_2024.csv": {
+    "sha256": "c49c32d22129135f9ecc8d7ace8db4a3889b000974a09894bc48b1ac18d60f49",
+    "bytes": 1576
+  },
+  "exp1_bootstrap_convergence.csv": {
+    "sha256": "df22c5b99e305bf54bfcc7e8f9e2536f11de098fb62640bbcb359b5b27b80db8",
+    "bytes": 1965
+  },
+  "exp1_dp_national_2024.csv": {
+    "sha256": "2777526b62529a51c6b2c0c84159ee04013e4472f6232a0ffb02feb31be7b31c",
+    "bytes": 1986
+  },
+  "exp1_dp_state_2024.csv": {
+    "sha256": "1684af33be01bf2b406f9558f46b09e8590311a38b21f6b3571c25a20de96ab5",
+    "bytes": 55838
+  },
+  "exp1_sharp_bounds_2022_2024.csv": {
+    "sha256": "0fbd5a708b2408f167128c171cac7ca60625ca2bdfc3b20b42e14902db2ed1ad",
+    "bytes": 6552
+  },
+  "exp2_cv_and_temporal_validation.csv": {
+    "sha256": "9c12377260be8bed6b5e2e353d17ec68dd8113b6ffdd7778db213c39fbc4b5ad",
+    "bytes": 1027
+  },
+  "exp2_heldout_state_detail.csv": {
+    "sha256": "f14e41d0938155f0ab9eeba9792255d7d0a52dfcaf0dee76e9ab205d6d908a4a",
+    "bytes": 105959
+  },
+  "exp2_heldout_state_totals.csv": {
+    "sha256": "ad0d4e3d523f6824da9a8c9afd6579841fd99212488ab277009dbc7347a0f81a",
+    "bytes": 2070
+  },
+  "exp3_artificial_masking_c25.csv": {
+    "sha256": "2527f73c85c19a4ef0053cbd50f122eb0924e3fe1c2eb045e374ac1041ce4e43",
+    "bytes": 944
+  },
+  "exp3_artificial_masking_detail.csv": {
+    "sha256": "a5063211598100219bb96018cc6c2129149b88f1034ff426945831c3758144e8",
+    "bytes": 47590
+  },
+  "exp3_multicutoff_summary.csv": {
+    "sha256": "d973d3c6bf0042c5a6bf9aeb4bb8976c7551423c3c61ed0f8fcb102eb8d586aa",
+    "bytes": 791
+  },
+  "exp3_runtime_memory_benchmark.csv": {
+    "sha256": "e412ff1c81300ca5d2e1a01d017f8661c1264bb618d7152578912869c95b4a50",
+    "bytes": 713
+  },
+  "exp4_factorial_decision_rules.csv": {
+    "sha256": "2c383c7e5ce4e33cc9264b8877b99003ff8e1bf4e6a5bc986fcde1fe04da695c",
+    "bytes": 6658
+  },
+  "exp4_montecarlo_regimes.csv": {
+    "sha256": "71c91fb8ffd28f10f59edb4237a76e7c54283261cbbf031d1fd5f1bca8faa5bc",
+    "bytes": 1594
+  },
+  "exp4_montecarlo_seeds.csv": {
+    "sha256": "039a47e6f06a355b726d647a58933dc318964ee6a2c5f56bdc7ff734fcd0c451",
+    "bytes": 46436
+  },
+  "ledger_national_2022_2024.csv": {
+    "sha256": "41085b2731b5276ad984de06d8f386d6b5dcad30bf4e3a4209c6b8696346ab17",
+    "bytes": 6605
+  },
+  "ledger_state_2022_2024.csv": {
+    "sha256": "370c0156d58aa3ce2446033047d88e4675f94a4b57172258be581ce3a41828bf",
+    "bytes": 320296
+  },
+  "specialty_composition_2022_2024.csv": {
+    "sha256": "0b9b65786a0ce4a4c17bef68a91e3f41637b0f1d9f76b3f1b0670e0f59979083",
+    "bytes": 2640
+  },
+  "sympy_verification_certificate.json": {
+    "sha256": "a26bf2a3d0c129c4d4b65270cba4eb31f06c085767135708e56710c69cf75a7d",
+    "bytes": 1757
+  },
+  "verified_references_p5.json": {
+    "sha256": "994a7dc03dd16394f6baeff1d82788d91e61d9b94fd3bd37d09b184e09ab92ef",
+    "bytes": 17943
+  }
+}

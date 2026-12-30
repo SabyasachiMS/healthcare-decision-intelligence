@@ -1,0 +1,28 @@
+{
+  "title": "Healthcare Decision Intelligence (HDI): Adaptive Bayesian MMM (hdi.mmm), Cold-Start Oncology Targeting (hdi.targeting), and Constrained Inference & Sharp Disclosure Bounds for Suppressed Geographic Surveillance (hdi.surveillance)",
+  "description": "Open-source modular Python analytical framework for high-stakes healthcare and oncology decision intelligence. Version 0.3.0 adds Module 03 (hdi.surveillance): exact discrete identified sets and closed-form sharp disclosure bounds under simultaneous claim-sum (S_s) and active-prescriber-count (M_s) conservation with per-provider cap U = 10 and explicit unmapped-RUCA propagation (assumption-minimal Frame C plus conditional Frames A/B); Left-Censored Negative Binomial (LC-NB) and Left-Censored Zero-Inflated Negative Binomial (LC-ZINB) GLMs with exact analytic gradients; saddlepoint exponential tilting and exact capped raking; saddlepoint-preconditioned binary-tree 2D-FFT bivariate generating-function exact posterior (Exact 2D-DP); model-conditional Bayesian Local-FDR shortfall screening; and unified master primary-and-complementary cross-file disclosure suppression\u2014benchmarked across 1.66M U.S. Medicare Part D oncology claims (2022\u20132024, 12 therapies, 1,942 reconciled state-drug-year cells) and 7 Monte Carlo stress-test regimes\u2014alongside Module 02 (hdi.targeting v0.2.0) and Module 01 (hdi.mmm v0.1.0).",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Das Choudhury, Sabyasachi",
+      "affiliation": "Georgia Institute of Technology, Atlanta, GA, USA",
+      "orcid": "0009-0005-8971-8469"
+    }
+  ],
+  "keywords": [
+    "healthcare decision intelligence",
+    "statistical disclosure control",
+    "sharp partial-identification bounds",
+    "capped raking",
+    "left-censored count regression",
+    "bivariate generating functions",
+    "Medicare Part D",
+    "rural oncology",
+    "cold-start targeting",
+    "weighted conformal selection",
+    "marketing mix modeling",
+    "Bayesian power prior"
+  ],
+  "access_right": "open"
+}

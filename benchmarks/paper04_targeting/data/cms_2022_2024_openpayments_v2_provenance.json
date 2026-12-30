@@ -1,0 +1,273 @@
+{
+  "dataset_title": "Pseudonymized Longitudinal U.S. Oncology Cold-Start Adoption & CMS Open Payments Cohort (2022-2024, v3)",
+  "cms_partd_uuids": {
+    "prov_2022": "adcdaca6-0c9c-485f-af21-1abc16104d6c",
+    "drug_2022": "b101b457-ffa4-49bb-8fd9-27c1266086e2",
+    "drug_2023": "e54db557-cd82-4e91-a0fe-61aad5865d69",
+    "drug_2024": "9552739e-3d05-4c1b-8eff-ecabf391e2e5"
+  },
+  "cms_open_payments_uuids": {
+    "op_2022": "df01c2f8-dc1f-4e79-96cb-8208beaf143c",
+    "op_2023": "fb3a65aa-c901-4a38-a813-b04b00dfa2a9",
+    "op_2024": "e6b17c6a-2534-4207-a4a1-6746a14911ff"
+  },
+  "specialties": [
+    "Hematology-Oncology",
+    "Medical Oncology"
+  ],
+  "downloaded_utc": "2026-12-28T20:42:43.021408+00:00",
+  "elapsed_sec": 118.9,
+  "n_providers": 12434,
+  "total_target_adopter_obs": 895,
+  "op22_any_analog_coverage_pct": 27.06,
+  "op2324_any_target_coverage_pct": 36.49,
+  "analog_metadata": {
+    "A1_hem_btk": {
+      "gnrc": "Zanubrutinib",
+      "op_name": "BRUKINSA",
+      "fda_approval": "2019-11-14",
+      "tumor": "Hematology (B-cell/BTK)"
+    },
+    "A2_nsclc_kras": {
+      "gnrc": "Sotorasib",
+      "op_name": "LUMAKRAS",
+      "fda_approval": "2021-05-28",
+      "tumor": "NSCLC (KRAS G12C)"
+    },
+    "A3_breast_pi3k": {
+      "gnrc": "Alpelisib",
+      "op_name": "PIQRAY",
+      "fda_approval": "2019-05-24",
+      "tumor": "Breast (HR+/PIK3CA)"
+    },
+    "A4_solid_her2": {
+      "gnrc": "Tucatinib",
+      "op_name": "TUKYSA",
+      "fda_approval": "2020-04-17",
+      "tumor": "Breast/Solid (HER2+)"
+    }
+  },
+  "target_audit": {
+    "T1_hem_btk_launch": {
+      "generic_name": "Pirtobrutinib",
+      "op_product_name": "JAYPIRCA",
+      "fda_approval_date": "2023-01-27",
+      "tumor_class": "Hematology (BTK)",
+      "cms_2022_rows_verified": 0,
+      "cms_2023_matched_oncologists": 24,
+      "cms_2024_matched_oncologists": 194,
+      "unique_adopters_2023_2024": 196
+    },
+    "T2_nsclc_kras_launch": {
+      "generic_name": "Adagrasib",
+      "op_product_name": "KRAZATI",
+      "fda_approval_date": "2022-12-12",
+      "tumor_class": "NSCLC (KRAS G12C)",
+      "cms_2022_rows_verified": 0,
+      "cms_2023_matched_oncologists": 7,
+      "cms_2024_matched_oncologists": 47,
+      "unique_adopters_2023_2024": 51
+    },
+    "T3_breast_akt_launch": {
+      "generic_name": "Capivasertib",
+      "op_product_name": "TRUQAP",
+      "fda_approval_date": "2023-11-16",
+      "tumor_class": "Breast (HR+/AKT)",
+      "cms_2022_rows_verified": 0,
+      "cms_2023_matched_oncologists": 0,
+      "cms_2024_matched_oncologists": 113,
+      "unique_adopters_2023_2024": 113
+    },
+    "T4_breast_esr1_launch": {
+      "generic_name": "Elacestrant Hcl",
+      "op_product_name": "ORSERDU",
+      "fda_approval_date": "2023-01-27",
+      "tumor_class": "Breast (ER+/ESR1)",
+      "cms_2022_rows_verified": 0,
+      "cms_2023_matched_oncologists": 51,
+      "cms_2024_matched_oncologists": 200,
+      "unique_adopters_2023_2024": 239
+    },
+    "T5_hem_jak_launch": {
+      "generic_name": "Momelotinib Dihydrochloride",
+      "op_product_name": "OJJAARA",
+      "fda_approval_date": "2023-09-15",
+      "tumor_class": "Hematology (MF/JAK)",
+      "cms_2022_rows_verified": 0,
+      "cms_2023_matched_oncologists": 1,
+      "cms_2024_matched_oncologists": 231,
+      "unique_adopters_2023_2024": 231
+    },
+    "T6_crc_tki_launch": {
+      "generic_name": "Fruquintinib",
+      "op_product_name": "FRUZAQLA",
+      "fda_approval_date": "2023-11-08",
+      "tumor_class": "Colorectal (VEGFR TKI \u2014 No Analog)",
+      "cms_2022_rows_verified": 0,
+      "cms_2023_matched_oncologists": 0,
+      "cms_2024_matched_oncologists": 65,
+      "unique_adopters_2023_2024": 65
+    }
+  },
+  "open_payments_audit": {
+    "A3_breast_pi3k_2022": {
+      "op_name": "PIQRAY",
+      "year": 2022,
+      "api_total_rows": 1363,
+      "matched_oncologists": 347
+    },
+    "A4_solid_her2_2022": {
+      "op_name": "TUKYSA",
+      "year": 2022,
+      "api_total_rows": 8051,
+      "matched_oncologists": 1676
+    },
+    "A1_hem_btk_2022": {
+      "op_name": "BRUKINSA",
+      "year": 2022,
+      "api_total_rows": 5864,
+      "matched_oncologists": 1612
+    },
+    "A2_nsclc_kras_2022": {
+      "op_name": "LUMAKRAS",
+      "year": 2022,
+      "api_total_rows": 9525,
+      "matched_oncologists": 2059
+    },
+    "T3_breast_akt_launch_2024": {
+      "op_name": "TRUQAP",
+      "year": 2024,
+      "api_total_rows": 252,
+      "matched_oncologists": 144
+    },
+    "T1_hem_btk_launch_2024": {
+      "op_name": "JAYPIRCA",
+      "year": 2024,
+      "api_total_rows": 1663,
+      "matched_oncologists": 290
+    },
+    "T3_breast_akt_launch_2023": {
+      "op_name": "TRUQAP",
+      "year": 2023,
+      "api_total_rows": 0,
+      "matched_oncologists": 0
+    },
+    "T2_nsclc_kras_launch_2024": {
+      "op_name": "KRAZATI",
+      "year": 2024,
+      "api_total_rows": 6721,
+      "matched_oncologists": 1764
+    },
+    "T2_nsclc_kras_launch_2023": {
+      "op_name": "KRAZATI",
+      "year": 2023,
+      "api_total_rows": 10722,
+      "matched_oncologists": 2444
+    },
+    "T1_hem_btk_launch_2023": {
+      "op_name": "JAYPIRCA",
+      "year": 2023,
+      "api_total_rows": 949,
+      "matched_oncologists": 233
+    },
+    "T4_breast_esr1_launch_2023": {
+      "op_name": "ORSERDU",
+      "year": 2023,
+      "api_total_rows": 7160,
+      "matched_oncologists": 1656
+    },
+    "T4_breast_esr1_launch_2024": {
+      "op_name": "ORSERDU",
+      "year": 2024,
+      "api_total_rows": 5592,
+      "matched_oncologists": 1337
+    },
+    "T5_hem_jak_launch_2024": {
+      "op_name": "OJJAARA",
+      "year": 2024,
+      "api_total_rows": 9813,
+      "matched_oncologists": 2007
+    },
+    "T5_hem_jak_launch_2023": {
+      "op_name": "OJJAARA",
+      "year": 2023,
+      "api_total_rows": 2892,
+      "matched_oncologists": 1065
+    },
+    "T6_crc_tki_launch_2024": {
+      "op_name": "FRUZAQLA",
+      "year": 2024,
+      "api_total_rows": 6849,
+      "matched_oncologists": 1325
+    },
+    "T6_crc_tki_launch_2023": {
+      "op_name": "FRUZAQLA",
+      "year": 2023,
+      "api_total_rows": 837,
+      "matched_oncologists": 302
+    }
+  },
+  "csv_sha256": "2141fd9eaa8babc98d5aedf2b7820cdea4164bcc1231a39e2da02f98973245f8",
+  "privacy_guarantee": "Zero NPIs, names, cities, ZIP codes, or addresses stored; RAM linkage purged prior to disk write.",
+  "soc_2022_disjoint_tumor_drugs": {
+    "soc_hem_2022": [
+      "Ibrutinib",
+      "Acalabrutinib",
+      "Venetoclax",
+      "Ruxolitinib Phosphate",
+      "Lenalidomide",
+      "Imatinib Mesylate"
+    ],
+    "soc_breast_2022": [
+      "Palbociclib",
+      "Ribociclib Succinate",
+      "Anastrozole",
+      "Letrozole",
+      "Exemestane"
+    ],
+    "soc_nsclc_2022": [
+      "Alectinib Hcl",
+      "Erlotinib Hcl",
+      "Crizotinib",
+      "Lorlatinib"
+    ],
+    "soc_gi_2022": [
+      "Capecitabine",
+      "Regorafenib",
+      "Trifluridine/Tipiracil Hcl",
+      "Lenvatinib Mesylate"
+    ]
+  },
+  "unseen_fallback_validation_targets": {
+    "T7_desmoid_gsi_launch": {
+      "gnrc": "Nirogacestat Hydrobromide",
+      "fda_approval": "2023-11-27",
+      "tumor": "Desmoid / Soft-Tissue (No Analog)",
+      "cms_2022_rows_verified": 0,
+      "cms_2023_matched_oncologists": 0,
+      "cms_2024_matched_oncologists": 13,
+      "unique_adopters_2023_2024": 13
+    },
+    "T8_cca_fgfr_launch": {
+      "gnrc": "Futibatinib",
+      "fda_approval": "2022-09-30",
+      "tumor": "Cholangiocarcinoma / GI (No Analog)",
+      "cms_2022_rows_verified": 0,
+      "cms_2023_matched_oncologists": 0,
+      "cms_2024_matched_oncologists": 14,
+      "unique_adopters_2023_2024": 14
+    }
+  },
+  "v3_csv_sha256": "23ae75b4aa97ab7b2de5edbf904fc8b1e1660e4427dcd5b5274d031ae49748e6",
+  "privacy_governance_notice": "Pseudonymized public federal CMS data: direct provider identifiers (NPI, name, city, ZIP, address) were purged transiently in RAM prior to disk serialization; rows remain potentially re-linkable to public CMS Medicare Part D provider files via quasi-unique claim and cost profiles. Zero PHI or client data.",
+  "open_payments_reconciliation": {
+    "api_raw_records_10_drugs_total": 78253,
+    "api_raw_records_2022_analogs": 24803,
+    "api_raw_records_2023_2024_targets": 53450,
+    "linked_oncology_cohort_records_total": 39420,
+    "linked_oncology_cohort_2022_analogs": 13026,
+    "linked_oncology_cohort_2023_2024_targets": 26394,
+    "excluded_non_cohort_records_total": 38833,
+    "cohort_match_rate_pct": 50.38
+  }
+}

@@ -1,0 +1,14 @@
+brand,tier,pub_mean_clms_metro,pub_mean_clms_nonmetro,pub_complete_case_ratio_u_to_r,all_active_mean_clms_metro_est,all_active_mean_clms_nonmetro_est,all_active_ratio_u_to_r_est,workforce_n_metro_2024,workforce_n_nonmetro_2024,workforce_mean_all_partd_benes_metro,workforce_mean_all_partd_benes_nonmetro,workforce_mean_all_partd_clms_metro,workforce_mean_all_partd_clms_nonmetro,per_candidate_ratio_u_to_r_est
+Ibrance,High,26.37,21.9,1.204,15.03,14.46,1.04,22972,1384,132.3,174.6,661.5,898.3,1.052
+Tagrisso,High,29.04,18.56,1.565,15.17,9.67,1.568,22972,1384,132.3,174.6,661.5,898.3,1.052
+Pomalyst,High,27.4,20.72,1.322,12.83,11.83,1.085,22972,1384,132.3,174.6,661.5,898.3,1.052
+Brukinsa,High,28.66,24.53,1.168,15.61,15.17,1.029,22972,1384,132.3,174.6,661.5,898.3,1.052
+Verzenio,Medium,22.66,18.56,1.221,10.67,10.09,1.058,22972,1384,132.3,174.6,661.5,898.3,1.052
+Cabometyx,Medium,22.48,18.1,1.242,8.63,7.99,1.08,22972,1384,132.3,174.6,661.5,898.3,1.052
+Lynparza,Medium,19.04,15.23,1.25,7.7,6.28,1.226,22972,1384,132.3,174.6,661.5,898.3,1.052
+Lenvima,Medium,19.12,15.49,1.235,6.37,4.57,1.394,22972,1384,132.3,174.6,661.5,898.3,1.052
+Lumakras,Low,15.17,13.33,1.138,5.48,5.8,0.946,22972,1384,132.3,174.6,661.5,898.3,1.052
+Tibsovo,Low,14.83,14.14,1.049,5.68,3.74,1.518,22972,1384,132.3,174.6,661.5,898.3,1.052
+Retevmo,Low,15.53,11.67,1.331,6.66,4.11,1.62,22972,1384,132.3,174.6,661.5,898.3,1.052
+Pemazyre,Low,14.11,15.8,0.893,5.43,8.44,0.644,22972,1384,132.3,174.6,661.5,898.3,1.052
+POOLED_12_PRIMARY,All,25.4,20.58,1.234,11.53,10.43,1.106,22972,1384,132.3,174.6,661.5,898.3,1.052

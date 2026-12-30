@@ -1,0 +1,4 @@
+cutoff,n_state_drug_cells,rmse_b0_pub,rmse_cand_share,rmse_pub_share,rmse_b2_uncon_lc,rmse_b2z_uncon_zinb,rmse_b3_raking,rmse_b3z_zinb_raking,rmse_dp,dp_minus_rk_rmse,dp_minus_rk_rmse_ci95_lo,dp_minus_rk_rmse_ci95_hi,cov95_b4_bounds,cov95_b3_raking,cov95_dp,winkler_b3_raking,winkler_dp,dp_minus_rk_winkler,dp_minus_rk_winkler_ci95_lo,dp_minus_rk_winkler_ci95_hi
+20,194,12.7649,4.2167,9.4679,5.0504,5.0553,4.1231,4.0681,4.1228,-0.0003,-0.0028,0.0022,100.0,93.3,96.39,17.5494,16.299,-1.2504,-2.1703,-0.4259
+25,211,23.84,7.4615,17.2265,8.4849,10.3362,7.1502,7.2196,7.1495,-0.0006,-0.0051,0.004,100.0,94.79,95.73,28.7956,28.8104,0.0148,-1.215,1.1479
+30,214,35.3022,9.6068,28.041,11.7515,15.5518,9.3498,9.3287,9.3509,0.0011,-0.0049,0.0067,100.0,96.26,97.66,34.7518,34.8037,0.0519,-1.4654,1.4925

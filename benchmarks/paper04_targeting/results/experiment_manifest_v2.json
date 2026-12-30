@@ -1,0 +1,24 @@
+{
+  "sha256": {
+    "exp1_clipping_sensitivity_v2.csv": "774fb954335d471d5f8c7d89b357a69a1c0356eab2bc9b47516e742c00191935",
+    "exp1_main_v2_raw.csv": "50512f5aa4ad3d18b09e73ab77a18e8c765b0efbb0640fd8a2a014156ceee5d6",
+    "exp1_main_v2_summary.csv": "ab49b202812f8ec6cb98973f75a1b818d9255b9909ff5c13c8ae556ea23dff49",
+    "exp1_paired_stats_v2.csv": "5d11b790d4bca797419501c473bf490e2860a3f218f4eb199bcd2461135174d9",
+    "exp2_analog_mismatch_v2.csv": "198e62d01639036cac92a093a4a2d9a1b4f4b863cb8763acbc94c5d2b1765998",
+    "exp2_analog_mismatch_v2_raw.csv": "662ad29976fd4c69c6904a8ad135df6eb302ffd558243d21f36bf640ec6d66a8",
+    "exp3_mnar_stress_v2.csv": "0190a7a66c89603e8e5e9cedd01dbe97385c77385346b9ec09a0a1301be69a3e",
+    "exp3_mnar_stress_v2_raw.csv": "53e45a40e4700c82ea6e468fcea01a21b070ad56f74e21ae8f657d8ce59637de",
+    "exp4_conformal_wcs_v2.csv": "4bf318ef7042ac429391398af84f78f32ced7dee429639632cf88e1063212a47",
+    "exp4_conformal_wcs_v2_raw.csv": "04e737ce844b909367f9887ef91db9817d49fb388f3561c3f15a3ee480401ead",
+    "exp5a_fallback_gate_sensitivity.csv": "9b7f9b62ef1a409644a4599acbc0fa4936a4306a17e1f2eb9e0a1662dda4e4b5",
+    "exp5a_leave_one_launch_out.csv": "5a9274d2735980ce93aeb6160ae51161c36da8a60774cd47ff5b4eb296a9c734",
+    "exp5a_paired_bootstrap_cis.csv": "6d4a10bc528114238c6c38fe26c0a1d4ed66d9248f411b297bbb0320fb81b408",
+    "exp5a_real_cms_6launches_by_launch.csv": "8f00a87593385aaaed58be104062e556f028ec830c6a4b6ef91e006095364a0f",
+    "exp5a_real_cms_6launches_summary.csv": "28dcf8a5a924b7c1e03cb84dcd0a9acf9a7a2f5e9d9dfea00856b414d7f4d8d5",
+    "exp5a_strict_2023_sensitivity.csv": "1cad60e9c50a940620b1f870b734cfc478b77301f65791ffc6e77ebcdb4ac0a7",
+    "exp5b_openpayments_reconciliation.csv": "f04e4bd8878eb12fa313caafcf02afe46739b53c5aa73cd95672dc9e71b169f0",
+    "exp5b_real_openpayments_bounds.csv": "f2f4209e50803232840c34cd34034be6ec6a4b7f6a66ead572f45340b09bac5d",
+    "exp5c_semisynth_cms_v2.csv": "dd689c88610642717c9117d808f5563ee890fe19f1cab87d57a74dbae2c7f0df",
+    "exp5c_semisynth_cms_v2_raw.csv": "6132527bbeb908150d83ea609feec0728cb11e895b1155186f75db5c1b518c1a"
+  }
+}

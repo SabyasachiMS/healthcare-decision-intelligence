@@ -1,0 +1,28 @@
+{
+  "dataset_title": "Medicare Part D Prescribers - by Provider (2024)",
+  "dataset_uuid": "14d8e8a9-7e9b-4370-a044-bf97c46b4b44",
+  "api_url": "https://data.cms.gov/data-api/v1/dataset/14d8e8a9-7e9b-4370-a044-bf97c46b4b44/data",
+  "specialties": [
+    "Hematology-Oncology",
+    "Medical Oncology"
+  ],
+  "downloaded_utc": "2026-12-27T21:52:52.408181+00:00",
+  "n_providers": 12931,
+  "csv_sha256": "e3b7c00d5276124705a36670b68218efaf40c8d99c32a5dd4f8d1ac7b2543f8a",
+  "empirical_summary": {
+    "n_providers": 12931,
+    "mean_tot_clms": 908.5087773567396,
+    "median_tot_clms": 688.0,
+    "iqr_tot_clms": 1011.0,
+    "p90_tot_clms": 1948.0,
+    "p99_tot_clms": 3929.9000000000124,
+    "log_mean": 6.280037111967384,
+    "log_sd": 1.2093626767855283,
+    "cv_tot_clms": 1.0390231271154375,
+    "gini_tot_clms": 0.4773621701085765,
+    "top10_pct_volume_share": 0.31012603329932165,
+    "n_with_unmasked_brand_clms": 9432,
+    "median_brnd_clms": 159.0,
+    "log_sd_brnd_clms": 1.0558349289935016
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "theorem_1_poisson": {
+    "poisson_monotonicity_exact": true,
+    "poisson_attenuation_exact": true,
+    "poisson_complete_case_inflation_exact": true,
+    "poisson_cc_inflation_strictly_decreasing_exact": true,
+    "gamma_half_ratio_prior_below_080_exact": 0.464559
+  },
+  "theorem_1_and_3_nb": {
+    "c=3": {
+      "nb_score_exact": true,
+      "nb_hessian_exact": true,
+      "nb_visibility_monotonic_exact": true,
+      "nb_size_biased_attenuation_exact": true
+    },
+    "c=4": {
+      "nb_score_exact": true,
+      "nb_hessian_exact": true,
+      "nb_visibility_monotonic_exact": true,
+      "nb_size_biased_attenuation_exact": true
+    },
+    "c=5": {
+      "nb_score_exact": true,
+      "nb_hessian_exact": true,
+      "nb_visibility_monotonic_exact": true,
+      "nb_size_biased_attenuation_exact": true
+    },
+    "c=11": {
+      "nb_score_exact": true,
+      "nb_hessian_exact": true,
+      "nb_visibility_monotonic_exact": true,
+      "nb_size_biased_attenuation_exact": true
+    }
+  },
+  "theorem_3_gamma_poisson_conjugacy": {
+    "gamma_poisson_mixture_posterior_exact": true
+  },
+  "theorem_2_sharp_bounds": {
+    "sharp_bounds_exhaustive_cases_verified": 13,
+    "endpoints_always_attained": true,
+    "discrete_union_exact_vs_bruteforce": true
+  },
+  "theorem_3b_bivariate_gf": {
+    "bivariate_gf_symbolic_exact": true,
+    "feasible_pairs_verified": 4
+  },
+  "independent_audits_and_counterexample": {
+    "independent_nb_visibility_fd_max_err": 7.238e-11,
+    "c_nb_monotone_decreasing_r_grid_verified": true,
+    "c_nb_r_grid_range": [
+      0.01,
+      5.0
+    ],
+    "raking_vs_dp_counterexample_raking_mean": 1.29,
+    "raking_vs_dp_counterexample_exact_dp_mean": 0.9889,
+    "raking_vs_dp_counterexample_abs_diff": 0.3011
+  }
+}

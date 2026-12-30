@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "healthcare-decision-intelligence"
+version = "0.3.0"
+description = "Open-source Python framework for healthcare decision intelligence: Adaptive Power-Prior Bayesian MMM (hdi.mmm), Cold-Start Oncology Targeting & Partial-ID Bounds (hdi.targeting), and Constrained Inference & Sharp Disclosure Bounds for Suppressed Geographic Counts (hdi.surveillance)."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Sabyasachi Das Choudhury", email = "sabya.c19@gmail.com" }
+]
+keywords = [
+  "healthcare-analytics",
+  "pharmaceutical-analytics",
+  "marketing-mix-modeling",
+  "bayesian-power-prior",
+  "cold-start-targeting",
+  "probability-calibration",
+  "partial-identification",
+  "treatment-misclassification",
+  "conformal-selection",
+  "resource-allocation",
+  "decision-intelligence",
+  "statistical-disclosure-control",
+  "capped-raking",
+  "medicare-part-d",
+  "rural-oncology"
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Healthcare Industry",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Mathematics",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "pandas>=2.1",
+  "matplotlib>=3.8",
+  "scikit-learn>=1.4",
+  "joblib>=1.3",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/SabyasachiMS/healthcare-decision-intelligence"
+Repository = "https://github.com/SabyasachiMS/healthcare-decision-intelligence"
+Issues = "https://github.com/SabyasachiMS/healthcare-decision-intelligence/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
