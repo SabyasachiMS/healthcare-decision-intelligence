@@ -1,0 +1,16 @@
+method,label,precision,gain,mcse,low_share,worse
+raw,Raw sum,22.38,0.00,0.00,0.38,0.00
+distance,Distance,20.64,-1.74,0.08,0.76,92.50
+group_rank,Within-group rank,22.92,0.54,0.13,45.60,40.00
+divide_100,"Division, audit 100",19.51,-2.88,0.18,81.07,87.08
+divide_attenuated,"Division, attenuated",23.66,1.28,0.07,11.22,5.83
+divide_exaggerated,"Division, exaggerated",16.50,-5.88,0.18,96.58,97.92
+feature_100,"Feature shrink, audit 100",23.35,0.97,0.08,15.39,20.00
+total_20,"Total shrink, audit 20",23.75,1.37,0.08,15.55,7.08
+total_100,"Total shrink, audit 100",23.95,1.57,0.08,20.08,5.83
+lognormal100,"Fitted lognormal, audit 100",24.00,1.62,0.08,20.86,6.67
+total_exact,"Total shrink, exact",24.00,1.61,0.08,20.54,6.25
+known_obs26,"Known model, observed",24.11,1.72,0.09,20.51,8.33
+full_raw,Full raw count,28.59,6.21,0.13,49.94,0.00
+known_full26,"Known model, full",28.79,6.41,0.13,50.18,0.00
+latent_oracle,Latent-risk reference,32.04,9.66,0.12,50.12,0.00

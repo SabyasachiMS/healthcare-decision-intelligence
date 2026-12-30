@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "healthcare-decision-intelligence"
-version = "0.5.0"
-description = "Open-source Python framework for healthcare decision intelligence: Adaptive Power-Prior Bayesian MMM (hdi.mmm), Cold-Start Oncology Targeting & Partial-ID Bounds (hdi.targeting), Suppressed Geographic Surveillance & Sharp Disclosure Bounds (hdi.surveillance), and the 34-Launch Oncology Early-Adopter Benchmark Suite (hdi.adoption)."
+version = "0.6.0"
+description = "Open-source Python framework for healthcare decision intelligence: Adaptive Power-Prior Bayesian MMM (hdi.mmm), Cold-Start Oncology Targeting & Partial-ID Bounds (hdi.targeting), Suppressed Geographic Surveillance & Sharp Disclosure Bounds (hdi.surveillance), 34-Launch Oncology Early-Adopter Benchmark (hdi.adoption), and Robust Physician Ranking Under Differential Data Capture (hdi.ranking)."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"

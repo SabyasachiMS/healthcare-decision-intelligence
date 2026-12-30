@@ -1,0 +1,22 @@
+{
+  "n": 2000,
+  "seeds": [81000, 81240],
+  "replay_seeds": [71000, 71400],
+  "grid_seeds": [82000, 82200],
+  "capacities": [40, 100],
+  "audit_sizes": [10,20,50,100,300,1000],
+  "grid_capture_L": [0.05,0.10,0.15,0.20,0.25,0.30,0.35,0.40],
+  "gap_multipliers": [0.0,0.5,0.75,1.0,1.1666666666666667,1.25,1.5],
+  "scenarios": [
+    ["uniform",0.6,1,0,"uniform"],
+    ["moderate",0.6,1,0,"moderate"],
+    ["severe",0.6,1,0,"severe"],
+    ["independent",0,1,0,"severe"],
+    ["more_counts",0.6,4,0,"severe"],
+    ["positive_shift",0.6,1,0.45,"severe"],
+    ["negative_shift",0.6,1,-0.45,"severe"],
+    ["dimension_specific",0.6,1,0,"dimension"],
+    ["informative",0.6,1,0,"informative"],
+    ["outcome_capture",0.6,1,0,"outcome"]
+  ]
+}
