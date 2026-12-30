@@ -1,10 +1,10 @@
 # Healthcare Decision Intelligence (`hdi`)
 
 [![CI](https://github.com/SabyasachiMS/healthcare-decision-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/SabyasachiMS/healthcare-decision-intelligence/actions/workflows/ci.yml)
-[![v0.3.0 Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25776021.svg)](https://doi.org/10.5281/zenodo.25776021)
+[![v0.4.0 Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25778380.svg)](https://doi.org/10.5281/zenodo.25778380)
 [![Surveillance White Paper DOI](https://img.shields.io/badge/Surveillance%20White%20Paper-10.5281%2Fzenodo.25776035-0E6251.svg)](https://doi.org/10.5281/zenodo.25776035)
 [![Targeting White Paper DOI](https://img.shields.io/badge/Targeting%20White%20Paper-10.5281%2Fzenodo.25735435-1B4F72.svg)](https://doi.org/10.5281/zenodo.25735435)
-[![MMM White Paper DOI](https://img.shields.io/badge/MMM%20White%20Paper-10.5281%2Fzenodo.25705342-006D5B.svg)](https://doi.org/10.5281/zenodo.25705342)
+[![MMM White Paper v2.0 DOI](https://img.shields.io/badge/MMM%20White%20Paper%20v2.0-10.5281%2Fzenodo.25778390-006D5B.svg)](https://doi.org/10.5281/zenodo.25778390)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0005--8971--8469-A6CE39.svg)](https://orcid.org/0009-0005-8971-8469)
