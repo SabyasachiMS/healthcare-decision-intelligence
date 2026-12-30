@@ -1,0 +1,69 @@
+drug,approval_year,cancer,physicians,same_cancer_users,prescribers_any_specialty,adopters,status
+palbociclib,2015,breast,10128,7565,3183,2539,eligible
+lenvatinib,2015,thyroid,10128,427,107,69,eligible
+panobinostat,2015,myeloma,10128,4210,23,20,eligible
+sonidegib,2015,none,10128,0,7,5,no older oral drug in use
+trifluridine,2015,colorectal,10128,113,178,145,eligible
+cobimetinib,2015,melanoma,10128,114,7,5,too few adopters
+osimertinib,2015,lung,10128,2023,258,200,eligible
+ixazomib,2015,myeloma,10128,4210,335,240,eligible
+alectinib,2015,lung,10128,2023,34,28,eligible
+venetoclax,2016,lymphoma,10414,1996,120,74,eligible
+rucaparib,2016,ovarian,10414,91,19,7,no older oral drug in use
+ribociclib,2017,breast,10624,7834,178,148,eligible
+niraparib,2017,ovarian,10624,58,153,62,no older oral drug in use
+midostaurin,2017,leukemia,10624,4,31,22,no older oral drug in use
+brigatinib,2017,lung,10624,1959,15,14,too few adopters
+neratinib,2017,breast,10624,7834,47,39,eligible
+enasidenib,2017,leukemia,10624,4,25,17,no older oral drug in use
+abemaciclib,2017,breast,10624,7834,218,179,eligible
+acalabrutinib,2017,lymphoma,10624,2849,43,26,eligible
+apalutamide,2018,prostate,10974,3680,652,274,eligible
+encorafenib,2018,melanoma,10974,168,52,36,eligible
+ivosidenib,2018,leukemia,10974,79,19,12,no older oral drug in use
+duvelisib,2018,lymphoma,10974,3483,8,5,too few adopters
+dacomitinib,2018,lung,10974,1699,1,1,too few adopters
+talazoparib,2018,breast,10974,7962,5,4,too few adopters
+lorlatinib,2018,lung,10974,1699,27,21,eligible
+glasdegib,2018,leukemia,10974,79,1,1,no older oral drug in use
+larotrectinib,2018,none,10974,0,0,0,no older oral drug in use
+gilteritinib,2018,leukemia,10974,79,19,8,no older oral drug in use
+erdafitinib,2019,none,11021,0,10,9,no older oral drug in use
+alpelisib,2019,breast,11021,8025,170,136,eligible
+selinexor,2019,myeloma,11021,5438,25,15,too few adopters
+darolutamide,2019,prostate,11021,4106,219,98,eligible
+pexidartinib,2019,none,11021,0,1,1,no older oral drug in use
+entrectinib,2019,lung,11021,1310,3,3,too few adopters
+fedratinib,2019,myelofibrosis,11021,1999,47,37,eligible
+zanubrutinib,2019,lymphoma,11021,3995,12,9,too few adopters
+avapritinib,2020,gist,11233,3221,4,2,too few adopters
+tazemetostat,2020,none,11233,0,10,8,no older oral drug in use
+selumetinib,2020,none,11233,0,19,5,no older oral drug in use
+pemigatinib,2020,bile duct,11233,0,30,26,no older oral drug in use
+tucatinib,2020,breast,11233,8050,118,88,eligible
+capmatinib,2020,lung,11233,1400,59,43,eligible
+selpercatinib,2020,lung,11233,1400,47,36,eligible
+ripretinib,2020,gist,11233,3221,24,20,eligible
+decitabine,2020,leukemia,11233,822,141,105,eligible
+pralsetinib,2020,lung,11233,1400,2,1,too few adopters
+relugolix,2020,prostate,11233,4075,529,144,eligible
+tepotinib,2021,lung,11374,1669,10,7,too few adopters
+umbralisib,2021,lymphoma,11374,5266,0,0,too few adopters
+tivozanib,2021,kidney,11374,1522,61,49,eligible
+sotorasib,2021,lung,11374,1669,144,108,eligible
+infigratinib,2021,bile duct,11374,4,1,1,no older oral drug in use
+belzutifan,2021,kidney,11374,1522,23,12,too few adopters
+mobocertinib,2021,lung,11374,1669,6,2,too few adopters
+asciminib,2021,cml,11374,4115,40,32,eligible
+pacritinib,2022,myelofibrosis,11502,2464,91,58,eligible
+futibatinib,2022,bile duct,11502,24,0,0,no older oral drug in use
+olutasidenib,2022,leukemia,11502,1715,3,2,too few adopters
+adagrasib,2022,lung,11502,1769,7,7,too few adopters
+pirtobrutinib,2023,lymphoma,11715,5398,292,195,eligible
+elacestrant,2023,breast,11715,7984,287,239,eligible
+quizartinib,2023,leukemia,11715,1864,7,6,too few adopters
+momelotinib,2023,myelofibrosis,11715,2513,326,230,eligible
+fruquintinib,2023,colorectal,11715,262,75,65,eligible
+repotrectinib,2023,lung,11715,1987,2,2,too few adopters
+capivasertib,2023,breast,11715,7984,145,112,eligible
+nirogacestat,2023,none,11715,0,16,13,no older oral drug in use
