@@ -1,7 +1,8 @@
 # Healthcare Decision Intelligence (`hdi`)
 
 [![CI](https://github.com/SabyasachiMS/healthcare-decision-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/SabyasachiMS/healthcare-decision-intelligence/actions/workflows/ci.yml)
-[![v0.5.0 Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25780234.svg)](https://doi.org/10.5281/zenodo.25780234)
+[![v0.6.0 Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25803261.svg)](https://doi.org/10.5281/zenodo.25803261)
+[![Ranking White Paper DOI](https://img.shields.io/badge/Ranking%20White%20Paper-10.5281%2Fzenodo.25803269-5B2C6F.svg)](https://doi.org/10.5281/zenodo.25803269)
 [![Adoption White Paper DOI](https://img.shields.io/badge/Adoption%20White%20Paper-10.5281%2Fzenodo.25780251-1F4E79.svg)](https://doi.org/10.5281/zenodo.25780251)
 [![Surveillance White Paper DOI](https://img.shields.io/badge/Surveillance%20White%20Paper-10.5281%2Fzenodo.25776035-0E6251.svg)](https://doi.org/10.5281/zenodo.25776035)
 [![Targeting White Paper DOI](https://img.shields.io/badge/Targeting%20White%20Paper-10.5281%2Fzenodo.25735435-1B4F72.svg)](https://doi.org/10.5281/zenodo.25735435)
