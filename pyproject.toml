@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "healthcare-decision-intelligence"
-version = "0.3.0"
+version = "0.4.0"
 description = "Open-source Python framework for healthcare decision intelligence: Adaptive Power-Prior Bayesian MMM (hdi.mmm), Cold-Start Oncology Targeting & Partial-ID Bounds (hdi.targeting), and Constrained Inference & Sharp Disclosure Bounds for Suppressed Geographic Counts (hdi.surveillance)."
 readme = "README.md"
 license = { file = "LICENSE" }

@@ -24,5 +24,11 @@
     "n_with_unmasked_brand_clms": 9432,
     "median_brnd_clms": 159.0,
     "log_sd_brnd_clms": 1.0558349289935016
-  }
+  },
+  "filename": "cms_2024_oncology_tot_clms_shuffled.csv",
+  "columns": [
+    "tot_clms"
+  ],
+  "shuffled": true,
+  "sha256": "612de053ba07bfa94abd32b587d7dff0852ac9e5689faa2ad78045c911bf5d8f"
 }

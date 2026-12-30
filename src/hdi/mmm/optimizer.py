@@ -103,6 +103,7 @@ class ProfitResponseEvaluator:
         gamma_tier1_detail: float,
         kappa_override: np.ndarray | None = None,
         decay_override: np.ndarray | None = None,
+        x_exposure: np.ndarray | None = None,
     ):
         self.cfg = cfg
         self.beta = np.asarray(beta, dtype=float)
@@ -120,7 +121,7 @@ class ProfitResponseEvaluator:
         # Precompute baseline adstock on post-shift quarters from true exposure pattern
         # Scaling channel k annual spend from s0[k] to s[k] scales account exposures proportionally:
         # x_new[:,:,k] = (s[k] / s0[k]) * x_base[:,:,k] => adstock scales linearly by ratio r_k = s[k]/s0[k]!
-        x_base = panel["x_true"]
+        x_base = panel["x_true"] if x_exposure is None else x_exposure
         a_full = apply_adstock(x_base, self.decay)
         self.a_post_base = a_full[:, self.t_hist:, :]  # (N, T_post, K)
         self.baseline_eta = baseline_eta  # (N, T_post) non-channel log-rate component
@@ -187,6 +188,46 @@ class ProfitResponseEvaluator:
         return self.ltf * self.annualize * self.unit_margin_m * (g_s - g_0)
 
 
+def _compute_bound_constrained_kkt_residual(
+    s_opt: np.ndarray,
+    grad: np.ndarray,
+    lo: np.ndarray,
+    hi: np.ndarray,
+    total_budget: float,
+    tol: float = 1e-4,
+) -> float:
+    """Compute actual bound-constrained KKT optimality residual for:
+        max_s f(s)  s.t.  sum(s) = total_budget,  lo <= s <= hi.
+    """
+    primal_viol = abs(float(np.sum(s_opt)) - total_budget)
+    interior = (s_opt > lo + tol) & (s_opt < hi - tol)
+    at_lo = s_opt <= lo + tol
+    at_hi = s_opt >= hi - tol
+
+    if np.any(interior):
+        lam = float(np.median(grad[interior]))
+    else:
+        g_lo_max = float(np.max(grad[at_lo])) if np.any(at_lo) else -np.inf
+        g_hi_min = float(np.min(grad[at_hi])) if np.any(at_hi) else np.inf
+        if np.isfinite(g_lo_max) and np.isfinite(g_hi_min):
+            lam = 0.5 * (g_lo_max + g_hi_min)
+        elif np.isfinite(g_lo_max):
+            lam = g_lo_max
+        elif np.isfinite(g_hi_min):
+            lam = g_hi_min
+        else:
+            lam = 0.0
+
+    stat_viol = 0.0
+    if np.any(interior):
+        stat_viol = max(stat_viol, float(np.max(np.abs(grad[interior] - lam))))
+    if np.any(at_lo):
+        stat_viol = max(stat_viol, float(np.max(np.maximum(grad[at_lo] - lam, 0.0))))
+    if np.any(at_hi):
+        stat_viol = max(stat_viol, float(np.max(np.maximum(lam - grad[at_hi], 0.0))))
+    return max(primal_viol, stat_viol)
+
+
 def optimize_budget_allocation(
     evaluator: ProfitResponseEvaluator,
     cfg: MMMScenarioConfig,
@@ -239,7 +280,14 @@ def optimize_budget_allocation(
             free = (s_opt > lo + 1e-6) & (s_opt < hi - 1e-6)
             if np.any(free):
                 s_opt[free] += drift / np.sum(free)
-        return s_opt, 0.0
+        eps_fd = 1e-5
+        grad_u = np.zeros_like(s_opt)
+        for k_i in range(len(s_opt)):
+            e_k = np.zeros_like(s_opt)
+            e_k[k_i] = eps_fd
+            grad_u[k_i] = (-neg_util(s_opt + e_k) - (-neg_util(s_opt - e_k))) / (2.0 * eps_fd)
+        kkt_pua = _compute_bound_constrained_kkt_residual(s_opt, grad_u, lo, hi, total_budget)
+        return s_opt, kkt_pua
 
     def neg_profit(s: np.ndarray) -> float:
         return -evaluator.three_year_gross_profit(s)
@@ -264,12 +312,7 @@ def optimize_budget_allocation(
             s_opt[free] += drift / np.sum(free)
 
     mroi_opt = evaluator.three_year_mroi(s_opt)
-    interior = (s_opt > lo + 1e-4) & (s_opt < hi - 1e-4)
-    if np.sum(interior) >= 2:
-        lam = float(np.mean(mroi_opt[interior]))
-        kkt_res = float(np.max(np.abs(mroi_opt[interior] - lam)))
-    else:
-        kkt_res = 0.0
+    kkt_res = _compute_bound_constrained_kkt_residual(s_opt, mroi_opt, lo, hi, total_budget)
 
     return s_opt, kkt_res
 
@@ -299,6 +342,7 @@ def build_estimated_evaluator(
     z_post: np.ndarray,
     kappa_override: np.ndarray | None = None,
     decay_override: np.ndarray | None = None,
+    x_exposure: np.ndarray | None = None,
 ) -> ProfitResponseEvaluator:
     """Construct estimated 3-year profit evaluator from a fitted NB-MMM.
 
@@ -328,6 +372,7 @@ def build_estimated_evaluator(
         gamma_tier1_detail=gamma_tier1,
         kappa_override=kappa_override,
         decay_override=decay_override,
+        x_exposure=x_exposure,
     )
 
 

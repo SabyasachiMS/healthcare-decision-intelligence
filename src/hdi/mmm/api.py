@@ -195,7 +195,7 @@ class PUAOptimizer:
             panel.get("market_volume_z", None),
         )
         ev: ProfitResponseEvaluator = build_estimated_evaluator(
-            panel, cfg, model.fit_result_.beta, model.fit_result_.gamma, zp
+            panel, cfg, model.fit_result_.beta, model.fit_result_.gamma, zp, x_exposure=panel[x_key]
         )
         s0 = cfg.base_spend_m.copy()
         cov_b = model.fit_result_.cov_beta if self.risk_aversion_eta > 0.0 else None

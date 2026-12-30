@@ -39,7 +39,7 @@ def fetch_cms_oncology_providers(
     """Download anonymized provider-level claim totals for US oncology specialties."""
     cache_dir = Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    csv_path = cache_dir / "cms_2024_oncology_providers_anonymized.csv"
+    csv_path = cache_dir / "cms_2024_oncology_tot_clms_shuffled.csv"
     meta_path = cache_dir / "cms_2024_oncology_provenance.json"
 
     if csv_path.exists() and not force_refresh:
@@ -88,7 +88,11 @@ def fetch_cms_oncology_providers(
             if n_batch < page_size:
                 break
 
-    df = pd.DataFrame(rows)
+    df_raw = pd.DataFrame(rows)
+    rng_shuf = np.random.default_rng(20261229)
+    clms_only = df_raw["tot_clms"].dropna().to_numpy(dtype=float, copy=True)
+    rng_shuf.shuffle(clms_only)
+    df = pd.DataFrame({"tot_clms": clms_only})
     df.to_csv(csv_path, index=False)
 
     sha256 = hashlib.sha256(csv_path.read_bytes()).hexdigest()
@@ -116,39 +120,24 @@ def _safe_float(val) -> float | None:
         return None
 
 
-def compute_cms_empirical_summary(df: pd.DataFrame) -> Dict[str, float]:
-    """Compute dispersion, skewness, Gini, and Pareto concentration metrics."""
-    clms = df["tot_clms"].to_numpy(dtype=float)
-    clms = clms[np.isfinite(clms) & (clms > 0)]
-    sorted_c = np.sort(clms)
-    n = len(sorted_c)
-    cum = np.cumsum(sorted_c)
-    gini = float((n + 1 - 2 * np.sum(cum) / cum[-1]) / n) if n > 0 else np.nan
-    top10_cut = int(np.floor(0.90 * n))
-    top10_share = float(np.sum(sorted_c[top10_cut:]) / np.sum(sorted_c))
-    log_c = np.log(clms)
-    brnd = df["brnd_tot_clms"].dropna().to_numpy(dtype=float)
-    brnd = brnd[brnd > 0]
+def compute_cms_empirical_summary(df: pd.DataFrame) -> dict:
+    """Compute distributional summary of public CMS provider claim totals (single shuffled column)."""
+    clms = df["tot_clms"].dropna().to_numpy(dtype=float)
+    clms = clms[clms > 0]
     return {
-        "n_providers": int(n),
-        "mean_tot_clms": float(np.mean(clms)),
-        "median_tot_clms": float(np.median(clms)),
-        "iqr_tot_clms": float(np.percentile(clms, 75) - np.percentile(clms, 25)),
-        "p90_tot_clms": float(np.percentile(clms, 90)),
-        "p99_tot_clms": float(np.percentile(clms, 99)),
-        "log_mean": float(np.mean(log_c)),
-        "log_sd": float(np.std(log_c, ddof=1)),
-        "cv_tot_clms": float(np.std(clms, ddof=1) / np.mean(clms)),
-        "gini_tot_clms": gini,
-        "top10_pct_volume_share": top10_share,
-        "n_with_unmasked_brand_clms": int(len(brnd)),
-        "median_brnd_clms": float(np.median(brnd)) if len(brnd) > 0 else np.nan,
-        "log_sd_brnd_clms": float(np.std(np.log(brnd), ddof=1)) if len(brnd) > 1 else np.nan,
+        "n_providers": int(len(clms)),
+        "mean_claims": float(np.mean(clms)),
+        "median_claims": float(np.median(clms)),
+        "p90_claims": float(np.percentile(clms, 90)),
+        "p99_claims": float(np.percentile(clms, 99)),
+        "iqr_claims": float(np.percentile(clms, 75) - np.percentile(clms, 25)),
+        "log_claims_mean": float(np.mean(np.log(clms))),
+        "log_claims_sd": float(np.std(np.log(clms), ddof=1)),
     }
 
 
 if __name__ == "__main__":
-    out_dir = Path("/home/antigravity/Paper_03_Adaptive_MMM/data")
+    out_dir = Path(__file__).resolve().parent.parent / "data"
     df = fetch_cms_oncology_providers(out_dir, max_per_specialty=15000)
     summary = compute_cms_empirical_summary(df)
     print(json.dumps(summary, indent=2))

@@ -94,11 +94,19 @@ def build_design_matrix(
     cos_mat = np.broadcast_to(cos_q[None, :], (n, t_len))
     tier1_psi0 = tier1_mat * psi[:, :, 0]
 
+    # Rank-aware temporal nuisance basis: avoid collinearity when T_slice <= 3
+    if t_len <= 2:
+        time_terms = [rel_t_mat] if t_len == 2 else []
+    elif t_len == 3:
+        time_terms = [rel_t_mat, sin_mat]
+    else:
+        time_terms = [rel_t_mat, sin_mat, cos_mat]
+
     if account_baseline_proxy is not None:
         base_mat = np.broadcast_to(account_baseline_proxy[:, None], (n, t_len))
-        z_list = [intercept, tier1_mat, base_mat, rel_t_mat, sin_mat, cos_mat, tier1_psi0, omni]
+        z_list = [intercept, tier1_mat, base_mat, *time_terms, tier1_psi0, omni]
     else:
-        z_list = [intercept, tier1_mat, rel_t_mat, sin_mat, cos_mat, tier1_psi0, omni]
+        z_list = [intercept, tier1_mat, *time_terms, tier1_psi0, omni]
 
     x_promo = psi.reshape(n * t_len, k)
     z_nuis = np.stack(z_list, axis=2).reshape(n * t_len, len(z_list))
@@ -373,7 +381,12 @@ def marginal_neg_log_evidence(
     sign, logdet = np.linalg.slogdet(S)
     if sign <= 0:
         return 1e12
-    diff = beta_post_mle - beta_hist
+    # Consistent ridge-tempered prior mean mu_0(a) = Lambda_0(a)^{-1} I_{0,a} beta_hist
+    s_w = np.sqrt(np.clip(weights_channel, 0.0, 1.0))
+    hist_scaled = (s_w[:, None] * info_hist) * s_w[None, :]
+    hist_prec_tempered = 0.5 * (hist_scaled + hist_scaled.T)
+    mu_0_eff = np.linalg.solve(lambda_prior, hist_prec_tempered @ beta_hist)
+    diff = beta_post_mle - mu_0_eff
     quad = float(diff @ np.linalg.solve(S, diff))
     return 0.5 * (logdet + quad)
 

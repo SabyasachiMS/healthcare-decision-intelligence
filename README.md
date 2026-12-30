@@ -19,10 +19,10 @@ All datasets, benchmarks, and simulations in this repository use **generalized s
 
 | Module | Package Path | Methodological Focus | Status |
 | :--- | :--- | :--- | :--- |
-| **Module 01: Adaptive Bayesian MMM & PUA-Opt** | `hdi.mmm` | Account–quarter Negative Binomial MMM, Schur-complement nuisance profiling, Empirical-Bayes scalar & pillar-adaptive Power Priors (`EB-PP-MMM` / `CA-PP-MMM`), delta-method Posterior Uncertainty-Aware budget optimization (`PUA-Opt`), Strategic Deep-Dives, and Partial Audit Regression Calibration (`Audit-RC`). | **Released (`v0.1.0`)** |
+| **Module 01: Adaptive Bayesian MMM & PUA-Opt** | `hdi.mmm` | Account–quarter Negative Binomial MMM, rank-aware short-horizon nuisance design, consistent ridge-tempered Empirical-Bayes Power Priors (`EB-PP-MMM` / `CA-PP-MMM`), exposure-isolated Posterior Uncertainty-Aware budget optimization (`PUA-Opt`) with bound-constrained KKT verification, fair `Ridge-GLM+PUA` & `Status-Quo` decision benchmarks, hypothetical interaction recovery, and Partial Audit Regression Calibration (`Audit-RC`). | **Updated (`v0.4.0`)** |
 | **Module 02: Cold-Start Oncology Targeting & Partial-ID Bounds** | `hdi.targeting` | Similarity-weighted multi-analog transfer with prior-odds recalibration & adaptive fallback, Theorem 1 MNAR promotional-proxy attenuation, Theorem 2 binary-outcome-feasible sharp partial-identification bounds with strict empty-set diagnostics, zero-division MNAR hybrid uplift (`ExactMNARHybridUpliftV2`), and exact Jin & Candès (2026, Eq. 6) weighted conformal selection (`jin_candes_2026_wcs`). | **Released (`v0.2.0`)** |
 | **Module 03: Suppressed Geographic Surveillance & Sharp Disclosure Bounds** | `hdi.surveillance` | Exact discrete identified sets & closed-form sharp disclosure bounds under joint $(S_s, M_s)$ conservation and cap $U = 10$ (assumption-minimal Frame C + unknown-RUCA propagation + conditional Frames A/B), Left-Censored NB/ZINB GLMs with exact gradients, saddlepoint-tilted capped raking & exact binary-tree 2D-FFT bivariate generating-function posterior (2D-DP), Bayesian Local-FDR screening, and unified master primary-and-complementary cross-file suppression. | **Released (`v0.3.0`)** |
-| **Module 04: Oncology Early-Adopter Benchmark Suite** | `hdi.adoption` | Large-scale multi-launch benchmark comparing simple same-cancer prescribing counts against composite scores across public Medicare launches. | Planned (`v0.4.0`) |
+| **Module 04: Oncology Early-Adopter Benchmark Suite** | `hdi.adoption` | Large-scale multi-launch benchmark comparing simple same-cancer prescribing counts against composite scores across public Medicare launches. | Planned (`v0.5.0`) |
 
 ---
 
@@ -132,7 +132,7 @@ print(f"Selected {len(sel['selected_idx'])} capacity-capped targets (uncapped={l
 
 ---
 
-## Module 01 Quickstart (`hdi.mmm` — `v0.1.0`)
+## Module 01 Quickstart (`hdi.mmm` — upgraded in `v0.4.0`)
 
 ```python
 from hdi.mmm import (
@@ -146,16 +146,18 @@ from hdi.mmm import (
 cfg = MMMScenarioConfig(
     shift_severity=1.0,
     shift_type="heterogeneous",
-    underreport_territory_frac=0.52,
-    underreport_capture_rate=0.45,
+    underreport_territory_frac=0.50,
+    underreport_capture_rate=0.50,
 )
 panel = generate_panel_data(cfg, seed=42)
 calibrator = AuditRegressionCalibrator(shrinkage_alpha=0.80)
 panel["x_cal"] = calibrator.calibrate_exposures(panel["x_obs"], panel["account_capture"])
-model = AdaptivePowerPriorMMM(mode="scalar_eb").fit_panel(panel, cfg, x_key="x_cal")
+model = AdaptivePowerPriorMMM(mode="ridge_glm").fit_panel(panel, cfg, x_key="x_cal")
 opt = PUAOptimizer(risk_aversion_eta=1.0).optimize(model, panel, cfg, x_key="x_cal")
 print(f"Expected 3-Yr Profit Gain: +${opt.expected_gain_m:.2f}M (Posterior SD: ${opt.posterior_sd_gain_m:.2f}M)")
 ```
+
+> **Key `v0.4.0` Benchmark Finding (`hdi.mmm`):** Across 420 simulated regime-shift panels when every estimator receives identical `PUA-Opt` regularization, `EB-PP-MMM` achieves lower average parameter RMSE (`0.0646` vs. `0.0813`), whereas simpler `Ridge-GLM+PUA` achieves lower average budget-decision regret (**\$2.71M** vs. **\$3.47M**), and `Status-Quo (Keep Budget)` (**\$0.65M**, 0% downside) outperforms all re-optimizing estimators under stationary markets. Full v2 benchmark results are archived in `benchmarks/results/`.
 
 See the runnable walkthrough notebook in [`notebooks/01_adaptive_mmm_quickstart.ipynb`](notebooks/01_adaptive_mmm_quickstart.ipynb) and full `hdi.mmm` benchmark results in `benchmarks/results/`.
 

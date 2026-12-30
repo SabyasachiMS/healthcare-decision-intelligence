@@ -1,22 +1,6 @@
-"""Experiment 6: Strategic Pharmaceutical MMx Deep-Dives & Omitted-Interaction Bias.
+"""Experiment 6: Hypothetical Interaction Recovery (Site-of-Care, Patient Alerts, Omnichannel).
 
-Models three core commercial specialty-oncology MMx mechanisms using generalized,
-100% de-identified synthetic account-quarter panels (N = 1,200 specialty accounts,
-10% Tier-1 Key Accounts = 120 institutions):
-  1. Key-Account Tiering (Tier-1 Integrated Delivery Networks, Academic Health
-     Systems, and Large Oncology Practices vs. Tier-2 Community Practices) with
-     ~2.5x higher marginal field-call responsiveness.
-  2. Patient-Alert Executed Calls (~30% higher call responsiveness in Tier-1 Key
-     Accounts; ~20% higher in Tier-2 Community Practices).
-  3. Omnichannel Cross-Functional Synergy (0-4 vs. 5-6 vs. 7+ active promotional
-     channels per account-quarter), disentangling raw descriptive site volume lift
-     (~2.1x) from pure causal omnichannel synergy (+18-22%) after controlling for
-     baseline account potential and single-channel spend.
-
-Benchmarks Full Interaction-Specified EB-PP-MMM+PUA against Naive Main-Effects-Only
-EB-PP-MMM+PUA across 60 paired Monte Carlo replications to quantify omitted-interaction
-bias (attribution double-counting) on single-channel elasticities, 3-year mROI, and
-realized budget reallocation profit.
+Interaction parameters are hypothetical round values chosen for this simulation.
 """
 
 from __future__ import annotations
@@ -44,13 +28,13 @@ class DeepDiveConfig(MMMScenarioConfig):
     tier1_frac: float = 0.10  # 120 Tier-1 Key Accounts vs. 1,080 Tier-2 Community Practices
     # Site-of-care incremental detailing elasticities within Tier-1 Key Accounts:
     # 0=Community (ref), 1=Large Oncology Practice, 2=Academic Health System, 3=IDN
-    gamma_soc_detail: Tuple[float, float, float, float] = (0.0, 0.12, 0.30, 0.40)
+    gamma_soc_detail: Tuple[float, float, float, float] = (0.0, 0.15, 0.25, 0.35)
     # Patient-alert executed call incremental detailing elasticities (Non-Key vs Key)
-    gamma_alert_nonkey: float = 0.080
-    gamma_alert_key: float = 0.205
+    gamma_alert_nonkey: float = 0.100
+    gamma_alert_key: float = 0.200
     # Pure causal omnichannel synergy (log-rate lift above sum of individual channel effects)
-    gamma_omni_mid: float = 0.085   # 5-6 active channels vs 0-4 (~+8.9%)
-    gamma_omni_high: float = 0.195  # 7+ active channels vs 0-4 (~+21.5%)
+    gamma_omni_mid: float = 0.100   # 5-6 active channels vs 0-4 (~+10.5%)
+    gamma_omni_high: float = 0.200  # 7+ active channels vs 0-4 (~+22.1%)
 
 
 class DeepDiveProfitEvaluator(ProfitResponseEvaluator):
@@ -491,5 +475,5 @@ def run_exp6_deep_dives(res_dir: Path, n_reps: int = 60, n_workers: int = 4) -> 
 
 
 if __name__ == "__main__":
-    s = run_exp6_deep_dives(Path("/home/antigravity/Paper_03_Adaptive_MMM/results"), n_reps=60, n_workers=4)
+    s = run_exp6_deep_dives(Path(__file__).resolve().parent.parent / "results", n_reps=60, n_workers=4)
     print(json.dumps(s, indent=2))
