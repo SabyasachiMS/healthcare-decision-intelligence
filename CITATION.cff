@@ -1,9 +1,9 @@
 cff-version: 1.2.0
-title: "Healthcare Decision Intelligence (HDI): Adaptive Bayesian MMM (hdi.mmm), Cold-Start Oncology Targeting (hdi.targeting), and Suppressed Geographic Surveillance & Sharp Disclosure Bounds (hdi.surveillance)"
+title: "Healthcare Decision Intelligence (HDI): Adaptive Bayesian MMM (hdi.mmm), Cold-Start Oncology Targeting (hdi.targeting), Suppressed Geographic Surveillance (hdi.surveillance), and 34-Launch Oncology Early-Adopter Benchmark (hdi.adoption)"
 message: "If you use this software or benchmark suite in your research or commercial modeling, please cite it using the metadata below."
 type: software
-version: "0.4.0"
-doi: "10.5281/zenodo.25778380"
+version: "0.5.0"
+doi: "10.5281/zenodo.25780234"
 date-released: "2026-12-30"
 license: MIT
 repository-code: "https://github.com/SabyasachiMS/healthcare-decision-intelligence"
