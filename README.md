@@ -1,6 +1,7 @@
 # Healthcare Decision Intelligence (`hdi`)
 
 [![CI](https://github.com/SabyasachiMS/healthcare-decision-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/SabyasachiMS/healthcare-decision-intelligence/actions/workflows/ci.yml)
+[![Live Interactive Tool](https://img.shields.io/badge/Live%20Web%20Tool-Oncology%20Benchmark%20Explorer-0F766E.svg)](https://sabyasachims.github.io/healthcare-decision-intelligence/)
 [![v0.7.0 Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25849325.svg)](https://doi.org/10.5281/zenodo.25849325)
 [![Diffusion White Paper DOI](https://img.shields.io/badge/Diffusion%20White%20Paper-10.5281%2Fzenodo.25849333-8E44AD.svg)](https://doi.org/10.5281/zenodo.25849333)
 [![Ranking White Paper DOI](https://img.shields.io/badge/Ranking%20White%20Paper-10.5281%2Fzenodo.25803269-5B2C6F.svg)](https://doi.org/10.5281/zenodo.25803269)

@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Oncology Early-Adopter Benchmark Explorer | Healthcare Decision Intelligence (hdi.adoption)</title>
+<meta name="description" content="Interactive public benchmark of 33 FDA oral cancer drug launches across 15,480 U.S. Medicare Part D oncologists (2013–2024). Part of the Healthcare Decision Intelligence (HDI) open-source framework." />
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --teal: #0f766e;
+    --teal-soft: #ccfbf1;
+    --teal-dark: #115e59;
+    --blue: #1d4ed8;
+    --blue-soft: #dbeafe;
+    --amber: #b45309;
+    --amber-soft: #fef3c7;
+    --rose: #be123c;
+    --rose-soft: #ffe4e6;
+    --slate: #475569;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--teal); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+    color: #f8fafc;
+    padding: 32px 24px 28px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .container { max-width: 1180px; margin: 0 auto; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    color: #99f6e4; background: rgba(15, 118, 110, 0.35);
+    border: 1px solid rgba(153, 246, 228, 0.25);
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 12px;
+  }
+  h1 {
+    margin: 0 0 10px;
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    line-height: 1.18;
+  }
+  .subtitle {
+    margin: 0 0 18px;
+    max-width: 820px;
+    color: #cbd5e1;
+    font-size: 15px;
+  }
+  .badge-row {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  .pill-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 600;
+    color: #f8fafc; background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 6px 12px; border-radius: 8px; transition: background 0.15s;
+  }
+  .pill-link:hover { background: rgba(255,255,255,0.18); text-decoration: none; }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin: -20px auto 22px;
+    padding: 0 24px;
+    max-width: 1228px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 12px; font-weight: 600; color: var(--subtle); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-value { font-size: 28px; font-weight: 800; color: var(--text); margin: 4px 0 2px; letter-spacing: -0.02em; }
+  .kpi-value.teal { color: var(--teal); }
+  .kpi-sub { font-size: 12.5px; color: var(--muted); }
+
+  /* Main & Tabs */
+  main { padding: 0 24px 48px; }
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .tab-btn {
+    appearance: none; background: transparent; border: none;
+    padding: 11px 16px; font-size: 14px; font-weight: 600;
+    color: var(--muted); cursor: pointer;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--teal); border-bottom-color: var(--teal); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Cards & Controls */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .card h2 { margin: 0 0 6px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+  .card p.desc { margin: 0 0 16px; font-size: 13.5px; color: var(--muted); }
+
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+    margin-bottom: 16px; padding: 12px 14px;
+    background: var(--surface-2); border-radius: 10px;
+  }
+  .ctrl-group { display: flex; flex-direction: column; gap: 4px; }
+  .ctrl-group label { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  select, input[type="text"], input[type="number"] {
+    padding: 7px 11px; border: 1px solid #cbd5e1; border-radius: 8px;
+    font-size: 13.5px; background: #fff; color: var(--text);
+    min-width: 150px;
+  }
+  .seg-group { display: inline-flex; background: #e2e8f0; border-radius: 8px; padding: 3px; gap: 2px; }
+  .seg-btn {
+    border: none; background: transparent; padding: 6px 12px; border-radius: 6px;
+    font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
+  }
+  .seg-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .btn-primary {
+    border: none; background: var(--teal); color: #fff; font-weight: 600;
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; cursor: pointer;
+  }
+  .btn-primary:hover { background: var(--teal-dark); }
+
+  /* Two-column layout */
+  .two-col { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left; font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--subtle);
+    padding: 10px 10px; border-bottom: 2px solid var(--border);
+    cursor: pointer; user-select: none; white-space: nowrap;
+  }
+  th:hover { color: var(--text); }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  tr:hover td { background: #f8fafc; }
+  tr.selected td { background: #f0fdfa; }
+
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 600; text-transform: capitalize;
+  }
+  .tag-teal { background: var(--teal-soft); color: var(--teal-dark); }
+  .tag-blue { background: var(--blue-soft); color: #1e40af; }
+  .tag-amber { background: var(--amber-soft); color: #92400e; }
+  .tag-rose { background: var(--rose-soft); color: #9f1239; }
+  .tag-slate { background: #e2e8f0; color: #334155; }
+
+  .callout {
+    background: #f0fdfa; border-left: 4px solid var(--teal);
+    padding: 12px 14px; border-radius: 0 8px 8px 0;
+    font-size: 13.5px; color: #134e4a; margin-top: 12px;
+  }
+
+  /* SVG Chart container */
+  .chart-box { width: 100%; overflow-x: auto; position: relative; }
+  svg { display: block; max-width: 100%; height: auto; }
+  .tooltip {
+    position: fixed; pointer-events: none; z-index: 100;
+    background: #0f172a; color: #f8fafc; padding: 8px 11px;
+    border-radius: 8px; font-size: 12.5px; line-height: 1.45;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+    opacity: 0; transition: opacity 0.1s; max-width: 280px;
+  }
+
+  /* Code / BibTeX */
+  pre {
+    background: #0f172a; color: #e2e8f0; padding: 14px 16px; border-radius: 10px;
+    overflow-x: auto; font-size: 12.5px; line-height: 1.5; margin: 10px 0 0;
+  }
+  footer {
+    border-top: 1px solid var(--border); padding: 20px 24px;
+    color: var(--subtle); font-size: 12.5px; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="eyebrow">Healthcare Decision Intelligence (HDI) · Module 04 · Public Federal Data</div>
+    <h1>Oncology Early-Adopter Benchmark Explorer</h1>
+    <p class="subtitle">
+      Interactive empirical benchmark of <strong>33 FDA-approved oral cancer drug launches (2015–2023)</strong> across
+      <strong>15,480 U.S. Medicare Part D oncologists</strong> (2013–2024) and <strong>CMS Open Payments</strong> (2014–2022).
+      Tests whether complex multi-dimension composite scores or machine-learning models outperform a simple prior same-cancer prescribing count.
+    </p>
+    <div class="badge-row">
+      <a class="pill-link" href="https://github.com/SabyasachiMS/healthcare-decision-intelligence" target="_blank" rel="noopener">GitHub Repository (hdi v0.7.0)</a>
+      <a class="pill-link" href="https://doi.org/10.5281/zenodo.25849325" target="_blank" rel="noopener">Software DOI: 10.5281/zenodo.25849325</a>
+      <a class="pill-link" href="https://doi.org/10.5281/zenodo.25780251" target="_blank" rel="noopener">White Paper DOI: 10.5281/zenodo.25780251</a>
+      <a class="pill-link" href="https://orcid.org/0009-0005-8971-8469" target="_blank" rel="noopener">ORCID: 0009-0005-8971-8469</a>
+    </div>
+  </div>
+</header>
+
+<section class="kpi-grid" id="kpiGrid"></section>
+
+<main class="container">
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="benchmark">1. Model Benchmark &amp; 95% CIs</button>
+    <button class="tab-btn" data-tab="launches">2. Launch-by-Launch Explorer (33 Drugs)</button>
+    <button class="tab-btn" data-tab="simulator">3. Outreach Capacity Simulator</button>
+    <button class="tab-btn" data-tab="diagnostics">4. Within-Volume &amp; FDA Funnel (68 NMEs)</button>
+    <button class="tab-btn" data-tab="reproduce">5. Cite &amp; Reproduce</button>
+  </nav>
+
+  <!-- TAB 1 -->
+  <section id="tab-benchmark" class="tab-panel active">
+    <div class="card">
+      <h2>Simple Same-Cancer Prescribing vs. Composite Scores &amp; Machine Learning</h2>
+      <p class="desc">
+        Two-way physician + launch cluster-bootstrap estimates across unselected Stage 2 oncology launches (primary) or all eligible launches.
+        Hover any bar or interval to inspect exact 95% confidence bounds.
+      </p>
+      <div class="controls">
+        <div class="ctrl-group">
+          <label>Launch Set</label>
+          <div class="seg-group" id="setToggle">
+            <button class="seg-btn active" data-val="new launches (main)">29 Unselected Stage 2 (Primary)</button>
+            <button class="seg-btn" data-val="all launches">All Eligible Launches (33)</button>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <label>Metric</label>
+          <div class="seg-group" id="metricToggle">
+            <button class="seg-btn active" data-val="capture">Top-5% Adopter Capture (%)</button>
+            <button class="seg-btn" data-val="diff_capture">Paired Diff vs. Simple Rule (pp)</button>
+            <button class="seg-btn" data-val="precision">Top-5% Precision (%)</button>
+          </div>
+        </div>
+      </div>
+      <div class="chart-box" id="forestChart"></div>
+      <div class="callout" id="benchmarkCallout"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="tab-launches" class="tab-panel">
+    <div class="card">
+      <h2>Launch-by-Launch Head-to-Head Comparison (33 Eligible FDA Oral Oncology Launches)</h2>
+      <p class="desc">
+        Compare any two ranking rules across all 33 eligible launches. Click any dot in the scatter plot or row in the table to inspect that drug's complete performance profile.
+      </p>
+      <div class="controls">
+        <div class="ctrl-group">
+          <label>Cancer Type</label>
+          <select id="cancerFilter"></select>
+        </div>
+        <div class="ctrl-group">
+          <label>Compare Rule (Y-Axis)</label>
+          <select id="ruleY"></select>
+        </div>
+        <div class="ctrl-group">
+          <label>Baseline Rule (X-Axis)</label>
+          <select id="ruleX"></select>
+        </div>
+        <div class="ctrl-group">
+          <label>Metric</label>
+          <select id="launchMetric">
+            <option value="capture">Top-5% Capture (%)</option>
+            <option value="precision">Top-5% Precision (%)</option>
+            <option value="auc">ROC-AUC</option>
+            <option value="average_precision">PR-AUC / Avg Precision (%)</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <label>Search Drug</label>
+          <input type="text" id="drugSearch" placeholder="e.g. palbociclib, sotorasib..." />
+        </div>
+        <div class="ctrl-group">
+          <label>&nbsp;</label>
+          <button class="btn-primary" id="exportCsvBtn">Download Filtered CSV</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="chart-box" id="scatterChart"></div>
+          <div class="callout" id="scatterSummary"></div>
+        </div>
+        <div id="drugDetailCard" class="card" style="margin-bottom:0; background:#f8fafc;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Filtered Launch Table</h2>
+      <div class="table-wrap">
+        <table id="launchTable">
+          <thead>
+            <tr>
+              <th data-sort="drug">Drug</th>
+              <th data-sort="approval_year">Year</th>
+              <th data-sort="cancer">Cancer</th>
+              <th data-sort="adopters" class="num">Early Adopters</th>
+              <th data-sort="valY" class="num" id="thRuleY">Rule Y</th>
+              <th data-sort="valX" class="num" id="thRuleX">Rule X</th>
+              <th data-sort="diff" class="num">Diff (Y − X)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="tab-simulator" class="tab-panel">
+    <div class="card">
+      <h2>Interactive Outreach Capacity &amp; List-Size Simulator</h2>
+      <p class="desc">
+        Explore how much of the early-adopter population is captured when an oncology medical-education or safety-monitoring team can reach only the top 1%, 2%, 5%, 10%, or 20% of U.S. oncologists (Stage 2 primary benchmark, 29 launches).
+      </p>
+      <div class="controls">
+        <div class="ctrl-group">
+          <label>Outreach Capacity (% of Oncologists)</label>
+          <div class="seg-group" id="listShareToggle">
+            <button class="seg-btn" data-val="1">Top 1%</button>
+            <button class="seg-btn" data-val="2">Top 2%</button>
+            <button class="seg-btn active" data-val="5">Top 5%</button>
+            <button class="seg-btn" data-val="10">Top 10%</button>
+            <button class="seg-btn" data-val="20">Top 20%</button>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <label>Target Oncologist Pool</label>
+          <input type="number" id="simPool" value="15480" min="500" max="50000" step="100" />
+        </div>
+        <div class="ctrl-group">
+          <label>Expected Early Adopters</label>
+          <input type="number" id="simAdopters" value="250" min="10" max="5000" step="10" />
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="chart-box" id="listSizeChart"></div>
+        <div id="simBreakdown"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4 -->
+  <section id="tab-diagnostics" class="tab-panel">
+    <div class="card">
+      <h2>Within-Volume Quintile Diagnostic (Does Complexity Add Signal Inside Fixed Volume Tiers?)</h2>
+      <p class="desc">
+        Within each quintile of prior prescribing volume across the 5 Stage 1 launches, mean ROC-AUC stays close to 0.50–0.60, showing why weighting extra payment/breadth features dilutes rather than sharpens same-cancer prescribing signal.
+      </p>
+      <div class="controls">
+        <div class="ctrl-group">
+          <label>Select Stage 1 Launch</label>
+          <select id="wvDrugSelect"></select>
+        </div>
+      </div>
+      <div class="chart-box" id="wvChart"></div>
+    </div>
+
+    <div class="card">
+      <h2>Complete FDA CDER 2015–2023 Oral Oncology Screening Ledger (68 NMEs)</h2>
+      <p class="desc">
+        Every public FDA novel oral cancer drug approved 2015–2023 evaluated under the pre-locked Stage 2 protocol, with transparent inclusion/exclusion status.
+      </p>
+      <div class="controls">
+        <div class="ctrl-group">
+          <label>Filter by Status</label>
+          <div class="seg-group" id="statusToggle">
+            <button class="seg-btn active" data-val="all">All (68)</button>
+            <button class="seg-btn" data-val="eligible">Eligible (33)</button>
+            <button class="seg-btn" data-val="too few adopters">Too Few Adopters (18)</button>
+            <button class="seg-btn" data-val="no older oral drug in use">No Prior Oral Drug (17)</button>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="fdaTable">
+          <thead>
+            <tr>
+              <th>Drug</th>
+              <th>Year</th>
+              <th>Cancer Type</th>
+              <th class="num">Eligible Physicians</th>
+              <th class="num">Same-Cancer Prescribers</th>
+              <th class="num">Early Adopters</th>
+              <th>Protocol Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5 -->
+  <section id="tab-reproduce" class="tab-panel">
+    <div class="card">
+      <h2>Reproduce in Python (`hdi.adoption`)</h2>
+      <p class="desc">
+        All results displayed in this explorer are generated directly from public U.S. federal datasets (CMS Medicare Part D Prescribers 2013–2024, CMS Open Payments 2014–2022, FDA CDER Novel Drug Approvals 2015–2023) with zero proprietary or patient-level (PHI) data.
+      </p>
+      <pre><code>git clone https://github.com/SabyasachiMS/healthcare-decision-intelligence.git
+cd healthcare-decision-intelligence
+pip install -e ".[dev]"
+pytest -v tests/test_hdi_adoption.py</code></pre>
+      <h2 style="margin-top:20px;">Citation (BibTeX)</h2>
+      <pre id="bibtexBlock"><code>@software{das_choudhury_2026_hdi_v070,
+  author       = {Das Choudhury, Sabyasachi},
+  title        = {Healthcare Decision Intelligence (HDI): Open-Source Python Framework for Healthcare Decision Science (v0.7.0)},
+  year         = 2026,
+  version      = {0.7.0},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25849325},
+  url          = {https://doi.org/10.5281/zenodo.25849325}
+}
+
+@techreport{das_choudhury_2026_oncology_adoption_wp,
+  author       = {Das Choudhury, Sabyasachi},
+  title        = {When Simple Beats Complex in Oncology Launch Analytics: Evidence From 33 FDA Oral Cancer Drug Launches in U.S. Medicare Part D},
+  year         = 2026,
+  institution  = {Georgia Institute of Technology},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25780251},
+  url          = {https://doi.org/10.5281/zenodo.25780251}
+}</code></pre>
+      <div style="margin-top:12px;">
+        <button class="btn-primary" id="copyBibBtn">Copy BibTeX</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <strong>Author:</strong> Sabyasachi Das Choudhury · Georgia Institute of Technology, Atlanta, GA, USA ·
+    <a href="https://orcid.org/0009-0005-8971-8469" target="_blank" rel="noopener">ORCID 0009-0005-8971-8469</a> ·
+    MIT License · 100% Public Federal CMS Medicare Part D, Open Payments &amp; FDA CDER Data (Zero PHI / Zero Proprietary Data).
+  </div>
+</footer>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const DATA = {"launches":[{"drug":"palbociclib","approval_year":2015,"cancer":"breast","physicians":10128,"same_cancer_users":7565,"prescribers_any_specialty":3183,"adopters":2539,"status":"eligible"},{"drug":"lenvatinib","approval_year":2015,"cancer":"thyroid","physicians":10128,"same_cancer_users":427,"prescribers_any_specialty":107,"adopters":69,"status":"eligible"},{"drug":"panobinostat","approval_year":2015,"cancer":"myeloma","physicians":10128,"same_cancer_users":4210,"prescribers_any_specialty":23,"adopters":20,"status":"eligible"},{"drug":"sonidegib","approval_year":2015,"cancer":"none","physicians":10128,"same_cancer_users":0,"prescribers_any_specialty":7,"adopters":5,"status":"no older oral drug in use"},{"drug":"trifluridine","approval_year":2015,"cancer":"colorectal","physicians":10128,"same_cancer_users":113,"prescribers_any_specialty":178,"adopters":145,"status":"eligible"},{"drug":"cobimetinib","approval_year":2015,"cancer":"melanoma","physicians":10128,"same_cancer_users":114,"prescribers_any_specialty":7,"adopters":5,"status":"too few adopters"},{"drug":"osimertinib","approval_year":2015,"cancer":"lung","physicians":10128,"same_cancer_users":2023,"prescribers_any_specialty":258,"adopters":200,"status":"eligible"},{"drug":"ixazomib","approval_year":2015,"cancer":"myeloma","physicians":10128,"same_cancer_users":4210,"prescribers_any_specialty":335,"adopters":240,"status":"eligible"},{"drug":"alectinib","approval_year":2015,"cancer":"lung","physicians":10128,"same_cancer_users":2023,"prescribers_any_specialty":34,"adopters":28,"status":"eligible"},{"drug":"venetoclax","approval_year":2016,"cancer":"lymphoma","physicians":10414,"same_cancer_users":1996,"prescribers_any_specialty":120,"adopters":74,"status":"eligible"},{"drug":"rucaparib","approval_year":2016,"cancer":"ovarian","physicians":10414,"same_cancer_users":91,"prescribers_any_specialty":19,"adopters":7,"status":"no older oral drug in use"},{"drug":"ribociclib","approval_year":2017,"cancer":"breast","physicians":10624,"same_cancer_users":7834,"prescribers_any_specialty":178,"adopters":148,"status":"eligible"},{"drug":"niraparib","approval_year":2017,"cancer":"ovarian","physicians":10624,"same_cancer_users":58,"prescribers_any_specialty":153,"adopters":62,"status":"no older oral drug in use"},{"drug":"midostaurin","approval_year":2017,"cancer":"leukemia","physicians":10624,"same_cancer_users":4,"prescribers_any_specialty":31,"adopters":22,"status":"no older oral drug in use"},{"drug":"brigatinib","approval_year":2017,"cancer":"lung","physicians":10624,"same_cancer_users":1959,"prescribers_any_specialty":15,"adopters":14,"status":"too few adopters"},{"drug":"neratinib","approval_year":2017,"cancer":"breast","physicians":10624,"same_cancer_users":7834,"prescribers_any_specialty":47,"adopters":39,"status":"eligible"},{"drug":"enasidenib","approval_year":2017,"cancer":"leukemia","physicians":10624,"same_cancer_users":4,"prescribers_any_specialty":25,"adopters":17,"status":"no older oral drug in use"},{"drug":"abemaciclib","approval_year":2017,"cancer":"breast","physicians":10624,"same_cancer_users":7834,"prescribers_any_specialty":218,"adopters":179,"status":"eligible"},{"drug":"acalabrutinib","approval_year":2017,"cancer":"lymphoma","physicians":10624,"same_cancer_users":2849,"prescribers_any_specialty":43,"adopters":26,"status":"eligible"},{"drug":"apalutamide","approval_year":2018,"cancer":"prostate","physicians":10974,"same_cancer_users":3680,"prescribers_any_specialty":652,"adopters":274,"status":"eligible"},{"drug":"encorafenib","approval_year":2018,"cancer":"melanoma","physicians":10974,"same_cancer_users":168,"prescribers_any_specialty":52,"adopters":36,"status":"eligible"},{"drug":"ivosidenib","approval_year":2018,"cancer":"leukemia","physicians":10974,"same_cancer_users":79,"prescribers_any_specialty":19,"adopters":12,"status":"no older oral drug in use"},{"drug":"duvelisib","approval_year":2018,"cancer":"lymphoma","physicians":10974,"same_cancer_users":3483,"prescribers_any_specialty":8,"adopters":5,"status":"too few adopters"},{"drug":"dacomitinib","approval_year":2018,"cancer":"lung","physicians":10974,"same_cancer_users":1699,"prescribers_any_specialty":1,"adopters":1,"status":"too few adopters"},{"drug":"talazoparib","approval_year":2018,"cancer":"breast","physicians":10974,"same_cancer_users":7962,"prescribers_any_specialty":5,"adopters":4,"status":"too few adopters"},{"drug":"lorlatinib","approval_year":2018,"cancer":"lung","physicians":10974,"same_cancer_users":1699,"prescribers_any_specialty":27,"adopters":21,"status":"eligible"},{"drug":"glasdegib","approval_year":2018,"cancer":"leukemia","physicians":10974,"same_cancer_users":79,"prescribers_any_specialty":1,"adopters":1,"status":"no older oral drug in use"},{"drug":"larotrectinib","approval_year":2018,"cancer":"none","physicians":10974,"same_cancer_users":0,"prescribers_any_specialty":0,"adopters":0,"status":"no older oral drug in use"},{"drug":"gilteritinib","approval_year":2018,"cancer":"leukemia","physicians":10974,"same_cancer_users":79,"prescribers_any_specialty":19,"adopters":8,"status":"no older oral drug in use"},{"drug":"erdafitinib","approval_year":2019,"cancer":"none","physicians":11021,"same_cancer_users":0,"prescribers_any_specialty":10,"adopters":9,"status":"no older oral drug in use"},{"drug":"alpelisib","approval_year":2019,"cancer":"breast","physicians":11021,"same_cancer_users":8025,"prescribers_any_specialty":170,"adopters":136,"status":"eligible"},{"drug":"selinexor","approval_year":2019,"cancer":"myeloma","physicians":11021,"same_cancer_users":5438,"prescribers_any_specialty":25,"adopters":15,"status":"too few adopters"},{"drug":"darolutamide","approval_year":2019,"cancer":"prostate","physicians":11021,"same_cancer_users":4106,"prescribers_any_specialty":219,"adopters":98,"status":"eligible"},{"drug":"pexidartinib","approval_year":2019,"cancer":"none","physicians":11021,"same_cancer_users":0,"prescribers_any_specialty":1,"adopters":1,"status":"no older oral drug in use"},{"drug":"entrectinib","approval_year":2019,"cancer":"lung","physicians":11021,"same_cancer_users":1310,"prescribers_any_specialty":3,"adopters":3,"status":"too few adopters"},{"drug":"fedratinib","approval_year":2019,"cancer":"myelofibrosis","physicians":11021,"same_cancer_users":1999,"prescribers_any_specialty":47,"adopters":37,"status":"eligible"},{"drug":"zanubrutinib","approval_year":2019,"cancer":"lymphoma","physicians":11021,"same_cancer_users":3995,"prescribers_any_specialty":12,"adopters":9,"status":"too few adopters"},{"drug":"avapritinib","approval_year":2020,"cancer":"gist","physicians":11233,"same_cancer_users":3221,"prescribers_any_specialty":4,"adopters":2,"status":"too few adopters"},{"drug":"tazemetostat","approval_year":2020,"cancer":"none","physicians":11233,"same_cancer_users":0,"prescribers_any_specialty":10,"adopters":8,"status":"no older oral drug in use"},{"drug":"selumetinib","approval_year":2020,"cancer":"none","physicians":11233,"same_cancer_users":0,"prescribers_any_specialty":19,"adopters":5,"status":"no older oral drug in use"},{"drug":"pemigatinib","approval_year":2020,"cancer":"bile duct","physicians":11233,"same_cancer_users":0,"prescribers_any_specialty":30,"adopters":26,"status":"no older oral drug in use"},{"drug":"tucatinib","approval_year":2020,"cancer":"breast","physicians":11233,"same_cancer_users":8050,"prescribers_any_specialty":118,"adopters":88,"status":"eligible"},{"drug":"capmatinib","approval_year":2020,"cancer":"lung","physicians":11233,"same_cancer_users":1400,"prescribers_any_specialty":59,"adopters":43,"status":"eligible"},{"drug":"selpercatinib","approval_year":2020,"cancer":"lung","physicians":11233,"same_cancer_users":1400,"prescribers_any_specialty":47,"adopters":36,"status":"eligible"},{"drug":"ripretinib","approval_year":2020,"cancer":"gist","physicians":11233,"same_cancer_users":3221,"prescribers_any_specialty":24,"adopters":20,"status":"eligible"},{"drug":"decitabine","approval_year":2020,"cancer":"leukemia","physicians":11233,"same_cancer_users":822,"prescribers_any_specialty":141,"adopters":105,"status":"eligible"},{"drug":"pralsetinib","approval_year":2020,"cancer":"lung","physicians":11233,"same_cancer_users":1400,"prescribers_any_specialty":2,"adopters":1,"status":"too few adopters"},{"drug":"relugolix","approval_year":2020,"cancer":"prostate","physicians":11233,"same_cancer_users":4075,"prescribers_any_specialty":529,"adopters":144,"status":"eligible"},{"drug":"tepotinib","approval_year":2021,"cancer":"lung","physicians":11374,"same_cancer_users":1669,"prescribers_any_specialty":10,"adopters":7,"status":"too few adopters"},{"drug":"umbralisib","approval_year":2021,"cancer":"lymphoma","physicians":11374,"same_cancer_users":5266,"prescribers_any_specialty":0,"adopters":0,"status":"too few adopters"},{"drug":"tivozanib","approval_year":2021,"cancer":"kidney","physicians":11374,"same_cancer_users":1522,"prescribers_any_specialty":61,"adopters":49,"status":"eligible"},{"drug":"sotorasib","approval_year":2021,"cancer":"lung","physicians":11374,"same_cancer_users":1669,"prescribers_any_specialty":144,"adopters":108,"status":"eligible"},{"drug":"infigratinib","approval_year":2021,"cancer":"bile duct","physicians":11374,"same_cancer_users":4,"prescribers_any_specialty":1,"adopters":1,"status":"no older oral drug in use"},{"drug":"belzutifan","approval_year":2021,"cancer":"kidney","physicians":11374,"same_cancer_users":1522,"prescribers_any_specialty":23,"adopters":12,"status":"too few adopters"},{"drug":"mobocertinib","approval_year":2021,"cancer":"lung","physicians":11374,"same_cancer_users":1669,"prescribers_any_specialty":6,"adopters":2,"status":"too few adopters"},{"drug":"asciminib","approval_year":2021,"cancer":"cml","physicians":11374,"same_cancer_users":4115,"prescribers_any_specialty":40,"adopters":32,"status":"eligible"},{"drug":"pacritinib","approval_year":2022,"cancer":"myelofibrosis","physicians":11502,"same_cancer_users":2464,"prescribers_any_specialty":91,"adopters":58,"status":"eligible"},{"drug":"futibatinib","approval_year":2022,"cancer":"bile duct","physicians":11502,"same_cancer_users":24,"prescribers_any_specialty":0,"adopters":0,"status":"no older oral drug in use"},{"drug":"olutasidenib","approval_year":2022,"cancer":"leukemia","physicians":11502,"same_cancer_users":1715,"prescribers_any_specialty":3,"adopters":2,"status":"too few adopters"},{"drug":"adagrasib","approval_year":2022,"cancer":"lung","physicians":11502,"same_cancer_users":1769,"prescribers_any_specialty":7,"adopters":7,"status":"too few adopters"},{"drug":"pirtobrutinib","approval_year":2023,"cancer":"lymphoma","physicians":11715,"same_cancer_users":5398,"prescribers_any_specialty":292,"adopters":195,"status":"eligible"},{"drug":"elacestrant","approval_year":2023,"cancer":"breast","physicians":11715,"same_cancer_users":7984,"prescribers_any_specialty":287,"adopters":239,"status":"eligible"},{"drug":"quizartinib","approval_year":2023,"cancer":"leukemia","physicians":11715,"same_cancer_users":1864,"prescribers_any_specialty":7,"adopters":6,"status":"too few adopters"},{"drug":"momelotinib","approval_year":2023,"cancer":"myelofibrosis","physicians":11715,"same_cancer_users":2513,"prescribers_any_specialty":326,"adopters":230,"status":"eligible"},{"drug":"fruquintinib","approval_year":2023,"cancer":"colorectal","physicians":11715,"same_cancer_users":262,"prescribers_any_specialty":75,"adopters":65,"status":"eligible"},{"drug":"repotrectinib","approval_year":2023,"cancer":"lung","physicians":11715,"same_cancer_users":1987,"prescribers_any_specialty":2,"adopters":2,"status":"too few adopters"},{"drug":"capivasertib","approval_year":2023,"cancer":"breast","physicians":11715,"same_cancer_users":7984,"prescribers_any_specialty":145,"adopters":112,"status":"eligible"},{"drug":"nirogacestat","approval_year":2023,"cancer":"none","physicians":11715,"same_cancer_users":0,"prescribers_any_specialty":16,"adopters":13,"status":"no older oral drug in use"}],"performance":[{"drug":"palbociclib","rule":"framework","capture":10.9491925955,"precision":54.9407114625,"auc":0.6873108406,"average_precision":41.1114900311},{"drug":"palbociclib","rule":"framework_planned_weights","capture":11.0279637653,"precision":55.3359683794,"auc":0.6876676411,"average_precision":41.2310833932},{"drug":"palbociclib","rule":"framework_no_payments","capture":12.5246159905,"precision":62.8458498024,"auc":0.7211510711,"average_precision":45.70874182},{"drug":"palbociclib","rule":"equal_weights","capture":11.421819614,"precision":57.3122529644,"auc":0.689814594,"average_precision":42.0501676599},{"drug":"palbociclib","rule":"total_volume","capture":9.1374556912,"precision":45.8498023715,"auc":0.7165365119,"average_precision":40.1553439211},{"drug":"palbociclib","rule":"same_cancer_volume","capture":14.1000393856,"precision":70.7509881423,"auc":0.7965241248,"average_precision":53.5792775139},{"drug":"palbociclib","rule":"same_cancer_specialty","capture":6.8924773533,"precision":34.5849802372,"auc":0.5093564767,"average_precision":27.5338986843},{"drug":"palbociclib","rule":"new_drug_count","capture":9.846396219,"precision":49.4071146245,"auc":0.6009815724,"average_precision":35.7076084332},{"drug":"lenvatinib","rule":"framework","capture":13.0434782609,"precision":1.7786561265,"auc":0.657774925,"average_precision":1.2725337719},{"drug":"lenvatinib","rule":"framework_planned_weights","capture":13.0434782609,"precision":1.7786561265,"auc":0.6595528411,"average_precision":1.2223746613},{"drug":"lenvatinib","rule":"framework_no_payments","capture":15.9420289855,"precision":2.1739130435,"auc":0.6101133746,"average_precision":2.8963086088},{"drug":"lenvatinib","rule":"equal_weights","capture":11.5942028986,"precision":1.581027668,"auc":0.6358816317,"average_precision":1.4226685634},{"drug":"lenvatinib","rule":"total_volume","capture":4.347826087,"precision":0.5928853755,"auc":0.5462423873,"average_precision":0.8011219419},{"drug":"lenvatinib","rule":"same_cancer_volume","capture":33.3333333333,"precision":4.5454545455,"auc":0.6413645002,"average_precision":5.8412408536},{"drug":"lenvatinib","rule":"same_cancer_specialty","capture":33.3333333333,"precision":4.5454545455,"auc":0.6413645002,"average_precision":5.8412408536},{"drug":"lenvatinib","rule":"new_drug_count","capture":11.5942028986,"precision":1.581027668,"auc":0.5091719723,"average_precision":0.9577108238},{"drug":"panobinostat","rule":"framework","capture":40.0,"precision":1.581027668,"auc":0.833898892,"average_precision":2.3154861364},{"drug":"panobinostat","rule":"framework_planned_weights","capture":40.0,"precision":1.581027668,"auc":0.8368668381,"average_precision":2.3645599495},{"drug":"panobinostat","rule":"framework_no_payments","capture":40.0,"precision":1.581027668,"auc":0.8523842501,"average_precision":5.907348012},{"drug":"panobinostat","rule":"equal_weights","capture":50.0,"precision":1.976284585,"auc":0.8466635338,"average_precision":3.3137516779},{"drug":"panobinostat","rule":"total_volume","capture":35.0,"precision":1.3833992095,"auc":0.8286505738,"average_precision":1.1700063288},{"drug":"panobinostat","rule":"same_cancer_volume","capture":35.0,"precision":1.3833992095,"auc":0.8284675505,"average_precision":2.7993906668},{"drug":"panobinostat","rule":"same_cancer_specialty","capture":35.0,"precision":1.3833992095,"auc":0.8284675505,"average_precision":2.7993906668},{"drug":"panobinostat","rule":"new_drug_count","capture":45.0,"precision":1.7786561265,"auc":0.7759299565,"average_precision":4.3552401799},{"drug":"trifluridine","rule":"framework","capture":11.724137931,"precision":3.3596837945,"auc":0.691780855,"average_precision":3.228160929},{"drug":"trifluridine","rule":"framework_planned_weights","capture":16.5517241379,"precision":4.743083004,"auc":0.6973772655,"average_precision":3.3986630712},{"drug":"trifluridine","rule":"framework_no_payments","capture":21.3793103448,"precision":6.1264822134,"auc":0.7156493625,"average_precision":3.7238151045},{"drug":"trifluridine","rule":"equal_weights","capture":13.1034482759,"precision":3.7549407115,"auc":0.6904520443,"average_precision":3.3571510376},{"drug":"trifluridine","rule":"total_volume","capture":16.5517241379,"precision":4.743083004,"auc":0.7132269686,"average_precision":3.5693709081},{"drug":"trifluridine","rule":"same_cancer_volume","capture":3.4482758621,"precision":0.9881422925,"auc":0.5083061895,"average_precision":1.4027073809},{"drug":"trifluridine","rule":"same_cancer_specialty","capture":3.4482758621,"precision":0.9881422925,"auc":0.5083061895,"average_precision":1.4027073809},{"drug":"trifluridine","rule":"new_drug_count","capture":16.5517241379,"precision":4.743083004,"auc":0.6338216347,"average_precision":3.9442710241},{"drug":"osimertinib","rule":"framework","capture":24.5,"precision":9.6837944664,"auc":0.7477880741,"average_precision":7.3333995513},{"drug":"osimertinib","rule":"framework_planned_weights","capture":22.5,"precision":8.8932806324,"auc":0.7526672039,"average_precision":7.2938369419},{"drug":"osimertinib","rule":"framework_no_payments","capture":17.0,"precision":6.7193675889,"auc":0.7068815471,"average_precision":5.4117113533},{"drug":"osimertinib","rule":"equal_weights","capture":24.5,"precision":9.6837944664,"auc":0.7262520145,"average_precision":6.8731313629},{"drug":"osimertinib","rule":"total_volume","capture":6.0,"precision":2.371541502,"auc":0.5484458098,"average_precision":2.4714350153},{"drug":"osimertinib","rule":"same_cancer_volume","capture":44.5,"precision":17.5889328063,"auc":0.8158453364,"average_precision":26.2016320318},{"drug":"osimertinib","rule":"same_cancer_specialty","capture":44.5,"precision":17.5889328063,"auc":0.8158453364,"average_precision":26.2016320318},{"drug":"osimertinib","rule":"new_drug_count","capture":11.5,"precision":4.5454545455,"auc":0.5657252216,"average_precision":3.0864323366},{"drug":"ixazomib","rule":"framework","capture":29.5833333333,"precision":14.0316205534,"auc":0.7579789475,"average_precision":10.5114449057},{"drug":"ixazomib","rule":"framework_planned_weights","capture":30.0,"precision":14.2292490119,"auc":0.7583008866,"average_precision":10.6173189483},{"drug":"ixazomib","rule":"framework_no_payments","capture":19.5833333333,"precision":9.2885375494,"auc":0.7460840581,"average_precision":6.8615685787},{"drug":"ixazomib","rule":"equal_weights","capture":29.1666666667,"precision":13.8339920949,"auc":0.7576403637,"average_precision":10.548738981},{"drug":"ixazomib","rule":"total_volume","capture":10.4166666667,"precision":4.9407114625,"auc":0.6504799589,"average_precision":4.0590544595},{"drug":"ixazomib","rule":"same_cancer_volume","capture":32.5,"precision":15.4150197628,"auc":0.7786852329,"average_precision":15.8487792946},{"drug":"ixazomib","rule":"same_cancer_specialty","capture":32.5,"precision":15.4150197628,"auc":0.7786852329,"average_precision":15.8487792946},{"drug":"ixazomib","rule":"new_drug_count","capture":15.4166666667,"precision":7.3122529644,"auc":0.6729895665,"average_precision":5.2112387072},{"drug":"alectinib","rule":"framework","capture":10.7142857143,"precision":0.5928853755,"auc":0.7384246818,"average_precision":0.8008571747},{"drug":"alectinib","rule":"framework_planned_weights","capture":10.7142857143,"precision":0.5928853755,"auc":0.7410908769,"average_precision":0.8187544802},{"drug":"alectinib","rule":"framework_no_payments","capture":14.2857142857,"precision":0.790513834,"auc":0.712758133,"average_precision":0.6523731971},{"drug":"alectinib","rule":"equal_weights","capture":10.7142857143,"precision":0.5928853755,"auc":0.7419837341,"average_precision":0.7305713143},{"drug":"alectinib","rule":"total_volume","capture":7.1428571429,"precision":0.395256917,"auc":0.5709458982,"average_precision":0.3548591316},{"drug":"alectinib","rule":"same_cancer_volume","capture":42.8571428571,"precision":2.371541502,"auc":0.7354084158,"average_precision":6.7857541734},{"drug":"alectinib","rule":"same_cancer_specialty","capture":42.8571428571,"precision":2.371541502,"auc":0.7354084158,"average_precision":6.7857541734},{"drug":"alectinib","rule":"new_drug_count","capture":0.0,"precision":0.0,"auc":0.6063401697,"average_precision":0.4266690912},{"drug":"venetoclax","rule":"framework","capture":35.1351351351,"precision":4.990403071,"auc":0.8001522557,"average_precision":4.2259700796},{"drug":"venetoclax","rule":"framework_planned_weights","capture":37.8378378378,"precision":5.3742802303,"auc":0.798261148,"average_precision":4.3526038975},{"drug":"venetoclax","rule":"framework_no_payments","capture":17.5675675676,"precision":2.4952015355,"auc":0.773355246,"average_precision":2.1332898206},{"drug":"venetoclax","rule":"equal_weights","capture":35.1351351351,"precision":4.990403071,"auc":0.7950036594,"average_precision":3.838481304},{"drug":"venetoclax","rule":"total_volume","capture":10.8108108108,"precision":1.5355086372,"auc":0.5989662293,"average_precision":1.2099688504},{"drug":"venetoclax","rule":"same_cancer_volume","capture":29.7297297297,"precision":4.2226487524,"auc":0.7713706937,"average_precision":7.6598149161},{"drug":"venetoclax","rule":"same_cancer_specialty","capture":28.3783783784,"precision":4.0307101727,"auc":0.7699468085,"average_precision":9.4858928027},{"drug":"venetoclax","rule":"new_drug_count","capture":18.9189189189,"precision":2.6871401152,"auc":0.7171251764,"average_precision":1.8654909356},{"drug":"ribociclib","rule":"framework","capture":16.8918918919,"precision":4.7080979284,"auc":0.7274184623,"average_precision":3.7861431317},{"drug":"ribociclib","rule":"framework_planned_weights","capture":18.2432432432,"precision":5.0847457627,"auc":0.7284646115,"average_precision":3.8324879176},{"drug":"ribociclib","rule":"framework_no_payments","capture":27.027027027,"precision":7.5329566855,"auc":0.7735154613,"average_precision":7.8830218421},{"drug":"ribociclib","rule":"equal_weights","capture":19.5945945946,"precision":5.461393597,"auc":0.7453497312,"average_precision":4.5358656754},{"drug":"ribociclib","rule":"total_volume","capture":25.6756756757,"precision":7.1563088512,"auc":0.7802206201,"average_precision":4.6199198502},{"drug":"ribociclib","rule":"same_cancer_volume","capture":25.0,"precision":6.9679849341,"auc":0.7798552418,"average_precision":5.4882643603},{"drug":"ribociclib","rule":"same_cancer_specialty","capture":18.2432432432,"precision":5.0847457627,"auc":0.6596383755,"average_precision":4.1376534105},{"drug":"ribociclib","rule":"new_drug_count","capture":19.5945945946,"precision":5.461393597,"auc":0.679325911,"average_precision":4.0024369275},{"drug":"ribociclib","rule":"trained_model","capture":16.2162162162,"precision":4.5197740113,"auc":0.7590041717,"average_precision":3.7176576457},{"drug":"neratinib","rule":"framework","capture":23.0769230769,"precision":1.6949152542,"auc":0.7416033817,"average_precision":1.6144485509},{"drug":"neratinib","rule":"framework_planned_weights","capture":17.9487179487,"precision":1.31826742,"auc":0.7312476533,"average_precision":1.4880115553},{"drug":"neratinib","rule":"framework_no_payments","capture":41.0256410256,"precision":3.0131826742,"auc":0.7995615469,"average_precision":5.4227733909},{"drug":"neratinib","rule":"equal_weights","capture":35.8974358974,"precision":2.6365348399,"auc":0.7729709434,"average_precision":2.2938358321},{"drug":"neratinib","rule":"total_volume","capture":35.8974358974,"precision":2.6365348399,"auc":0.7854838124,"average_precision":2.0204135054},{"drug":"neratinib","rule":"same_cancer_volume","capture":28.2051282051,"precision":2.0715630885,"auc":0.7964402941,"average_precision":7.1585867815},{"drug":"neratinib","rule":"same_cancer_specialty","capture":15.3846153846,"precision":1.1299435028,"auc":0.6680728656,"average_precision":1.261694085},{"drug":"neratinib","rule":"new_drug_count","capture":23.0769230769,"precision":1.6949152542,"auc":0.7397732641,"average_precision":3.3195060152},{"drug":"neratinib","rule":"trained_model","capture":15.3846153846,"precision":1.1299435028,"auc":0.7931543185,"average_precision":1.0468568597},{"drug":"abemaciclib","rule":"framework","capture":16.2011173184,"precision":5.461393597,"auc":0.7264901813,"average_precision":4.6615964392},{"drug":"abemaciclib","rule":"framework_planned_weights","capture":21.2290502793,"precision":7.1563088512,"auc":0.7260532023,"average_precision":4.7919884051},{"drug":"abemaciclib","rule":"framework_no_payments","capture":21.7877094972,"precision":7.3446327684,"auc":0.7631038882,"average_precision":5.5572635818},{"drug":"abemaciclib","rule":"equal_weights","capture":21.7877094972,"precision":7.3446327684,"auc":0.7450842535,"average_precision":5.2058996143},{"drug":"abemaciclib","rule":"total_volume","capture":12.8491620112,"precision":4.3314500942,"auc":0.7335259714,"average_precision":3.786908715},{"drug":"abemaciclib","rule":"same_cancer_volume","capture":25.1396648045,"precision":8.4745762712,"auc":0.7980122001,"average_precision":6.7274902571},{"drug":"abemaciclib","rule":"same_cancer_specialty","capture":26.2569832402,"precision":8.8512241055,"auc":0.6989840372,"average_precision":7.8688134416},{"drug":"abemaciclib","rule":"new_drug_count","capture":10.0558659218,"precision":3.3898305085,"auc":0.6899722141,"average_precision":3.4751943075},{"drug":"abemaciclib","rule":"trained_model","capture":22.905027933,"precision":7.7212806026,"auc":0.8017356143,"average_precision":6.8768857379},{"drug":"acalabrutinib","rule":"framework","capture":23.0769230769,"precision":1.1299435028,"auc":0.8113740619,"average_precision":0.9466590142},{"drug":"acalabrutinib","rule":"framework_planned_weights","capture":26.9230769231,"precision":1.31826742,"auc":0.811983756,"average_precision":0.9819759636},{"drug":"acalabrutinib","rule":"framework_no_payments","capture":11.5384615385,"precision":0.5649717514,"auc":0.7158426118,"average_precision":2.0399174893},{"drug":"acalabrutinib","rule":"equal_weights","capture":30.7692307692,"precision":1.5065913371,"auc":0.7806625343,"average_precision":0.9125645052},{"drug":"acalabrutinib","rule":"total_volume","capture":7.6923076923,"precision":0.3766478343,"auc":0.5289405113,"average_precision":0.3429079579},{"drug":"acalabrutinib","rule":"same_cancer_volume","capture":42.3076923077,"precision":2.0715630885,"auc":0.8414142001,"average_precision":6.7463310574},{"drug":"acalabrutinib","rule":"same_cancer_specialty","capture":42.3076923077,"precision":2.0715630885,"auc":0.844428194,"average_precision":8.4889611892},{"drug":"acalabrutinib","rule":"new_drug_count","capture":7.6923076923,"precision":0.3766478343,"auc":0.599978951,"average_precision":0.4162210233},{"drug":"acalabrutinib","rule":"trained_model","capture":38.4615384615,"precision":1.8832391714,"auc":0.8211872342,"average_precision":2.7378654456},{"drug":"apalutamide","rule":"framework","capture":19.7080291971,"precision":9.8360655738,"auc":0.7332561907,"average_precision":8.5221528416},{"drug":"apalutamide","rule":"framework_planned_weights","capture":21.1678832117,"precision":10.5646630237,"auc":0.7351086363,"average_precision":8.3542187648},{"drug":"apalutamide","rule":"framework_no_payments","capture":20.802919708,"precision":10.3825136612,"auc":0.7591720104,"average_precision":8.7492538169},{"drug":"apalutamide","rule":"equal_weights","capture":18.2481751825,"precision":9.1074681239,"auc":0.7337055734,"average_precision":8.0478124579},{"drug":"apalutamide","rule":"total_volume","capture":12.0437956204,"precision":6.0109289617,"auc":0.6523543557,"average_precision":4.3476125061},{"drug":"apalutamide","rule":"same_cancer_volume","capture":37.2262773723,"precision":18.5792349727,"auc":0.8028922505,"average_precision":18.6001435839},{"drug":"apalutamide","rule":"same_cancer_specialty","capture":35.0364963504,"precision":17.4863387978,"auc":0.7803080019,"average_precision":17.6420250865},{"drug":"apalutamide","rule":"new_drug_count","capture":12.0437956204,"precision":6.0109289617,"auc":0.5381625622,"average_precision":3.4353817492},{"drug":"apalutamide","rule":"trained_model","capture":29.9270072993,"precision":14.9362477231,"auc":0.7847037656,"average_precision":12.9232923611},{"drug":"encorafenib","rule":"framework","capture":22.2222222222,"precision":1.4571948998,"auc":0.6864994108,"average_precision":1.0454212596},{"drug":"encorafenib","rule":"framework_planned_weights","capture":27.7777777778,"precision":1.8214936248,"auc":0.6763970155,"average_precision":1.0172754011},{"drug":"encorafenib","rule":"framework_no_payments","capture":13.8888888889,"precision":0.9107468124,"auc":0.5780472258,"average_precision":0.6146011643},{"drug":"encorafenib","rule":"equal_weights","capture":27.7777777778,"precision":1.8214936248,"auc":0.7233980415,"average_precision":1.0286516391},{"drug":"encorafenib","rule":"total_volume","capture":5.5555555556,"precision":0.364298725,"auc":0.388929522,"average_precision":0.3000991821},{"drug":"encorafenib","rule":"same_cancer_volume","capture":41.6666666667,"precision":2.7322404372,"auc":0.6754357896,"average_precision":18.3350768132},{"drug":"encorafenib","rule":"same_cancer_specialty","capture":41.6666666667,"precision":2.7322404372,"auc":0.6754357896,"average_precision":18.3350768132},{"drug":"encorafenib","rule":"new_drug_count","capture":5.5555555556,"precision":0.364298725,"auc":0.5150393125,"average_precision":0.3657286466},{"drug":"encorafenib","rule":"trained_model","capture":36.1111111111,"precision":2.3679417122,"auc":0.7067219784,"average_precision":4.1996700351},{"drug":"lorlatinib","rule":"framework","capture":33.3333333333,"precision":1.2750455373,"auc":0.7361083939,"average_precision":1.9276484905},{"drug":"lorlatinib","rule":"framework_planned_weights","capture":19.0476190476,"precision":0.7285974499,"auc":0.7311260668,"average_precision":0.9094358159},{"drug":"lorlatinib","rule":"framework_no_payments","capture":28.5714285714,"precision":1.0928961749,"auc":0.7001212975,"average_precision":0.7610696941},{"drug":"lorlatinib","rule":"equal_weights","capture":23.8095238095,"precision":0.9107468124,"auc":0.7245286136,"average_precision":1.8752575393},{"drug":"lorlatinib","rule":"total_volume","capture":4.7619047619,"precision":0.1821493625,"auc":0.511634125,"average_precision":0.2258041835},{"drug":"lorlatinib","rule":"same_cancer_volume","capture":38.0952380952,"precision":1.4571948998,"auc":0.7014386143,"average_precision":2.7188973862},{"drug":"lorlatinib","rule":"same_cancer_specialty","capture":38.0952380952,"precision":1.4571948998,"auc":0.7014386143,"average_precision":2.7188973862},{"drug":"lorlatinib","rule":"new_drug_count","capture":19.0476190476,"precision":0.7285974499,"auc":0.5922513075,"average_precision":0.3393589466},{"drug":"lorlatinib","rule":"trained_model","capture":28.5714285714,"precision":1.0928961749,"auc":0.709170786,"average_precision":0.6658924779},{"drug":"alpelisib","rule":"framework","capture":12.5,"precision":3.0852994555,"auc":0.6871436678,"average_precision":2.7119691236},{"drug":"alpelisib","rule":"framework_planned_weights","capture":11.7647058824,"precision":2.9038112523,"auc":0.6903124916,"average_precision":2.7292351184},{"drug":"alpelisib","rule":"framework_no_payments","capture":15.4411764706,"precision":3.8112522686,"auc":0.7023129509,"average_precision":3.0387699955},{"drug":"alpelisib","rule":"equal_weights","capture":9.5588235294,"precision":2.3593466425,"auc":0.6928108703,"average_precision":2.805416196},{"drug":"alpelisib","rule":"total_volume","capture":16.1764705882,"precision":3.9927404719,"auc":0.6952751358,"average_precision":2.6011621933},{"drug":"alpelisib","rule":"same_cancer_volume","capture":25.7352941176,"precision":6.3520871143,"auc":0.7986128374,"average_precision":4.7639444134},{"drug":"alpelisib","rule":"same_cancer_specialty","capture":27.9411764706,"precision":6.8965517241,"auc":0.7901317923,"average_precision":6.5010546803},{"drug":"alpelisib","rule":"new_drug_count","capture":10.2941176471,"precision":2.5408348457,"auc":0.5493798806,"average_precision":1.718785207},{"drug":"alpelisib","rule":"trained_model","capture":26.4705882353,"precision":6.5335753176,"auc":0.7948958361,"average_precision":4.950343456},{"drug":"darolutamide","rule":"framework","capture":34.693877551,"precision":6.1705989111,"auc":0.8400295576,"average_precision":7.0333604044},{"drug":"darolutamide","rule":"framework_planned_weights","capture":36.7346938776,"precision":6.5335753176,"auc":0.8437382643,"average_precision":7.1062010578},{"drug":"darolutamide","rule":"framework_no_payments","capture":29.5918367347,"precision":5.2631578947,"auc":0.8222590602,"average_precision":4.0936329633},{"drug":"darolutamide","rule":"equal_weights","capture":37.7551020408,"precision":6.7150635209,"auc":0.8366267957,"average_precision":7.6182349961},{"drug":"darolutamide","rule":"total_volume","capture":13.2653061224,"precision":2.3593466425,"auc":0.6474771452,"average_precision":1.5672257228},{"drug":"darolutamide","rule":"same_cancer_volume","capture":65.306122449,"precision":11.6152450091,"auc":0.9155960929,"average_precision":30.6656006992},{"drug":"darolutamide","rule":"same_cancer_specialty","capture":66.3265306122,"precision":11.7967332123,"auc":0.9027604175,"average_precision":31.9997561734},{"drug":"darolutamide","rule":"new_drug_count","capture":20.4081632653,"precision":3.6297640653,"auc":0.6861336405,"average_precision":4.1444180596},{"drug":"darolutamide","rule":"trained_model","capture":57.1428571429,"precision":10.1633393829,"auc":0.9063873833,"average_precision":21.3254515425},{"drug":"fedratinib","rule":"framework","capture":48.6486486486,"precision":3.2667876588,"auc":0.8551148107,"average_precision":3.2272877997},{"drug":"fedratinib","rule":"framework_planned_weights","capture":40.5405405405,"precision":2.722323049,"auc":0.8528830633,"average_precision":3.4334423162},{"drug":"fedratinib","rule":"framework_no_payments","capture":29.7297297297,"precision":1.9963702359,"auc":0.8634795575,"average_precision":2.0855368658},{"drug":"fedratinib","rule":"equal_weights","capture":32.4324324324,"precision":2.1778584392,"auc":0.826413358,"average_precision":2.1126588426},{"drug":"fedratinib","rule":"total_volume","capture":24.3243243243,"precision":1.6333938294,"auc":0.7655607173,"average_precision":1.2682041416},{"drug":"fedratinib","rule":"same_cancer_volume","capture":45.9459459459,"precision":3.0852994555,"auc":0.8356060904,"average_precision":11.3681485563},{"drug":"fedratinib","rule":"same_cancer_specialty","capture":45.9459459459,"precision":3.0852994555,"auc":0.8356060904,"average_precision":11.3681485563},{"drug":"fedratinib","rule":"new_drug_count","capture":10.8108108108,"precision":0.7259528131,"auc":0.5835724198,"average_precision":0.5302086043},{"drug":"fedratinib","rule":"trained_model","capture":54.0540540541,"precision":3.6297640653,"auc":0.84508302,"average_precision":5.1022920976},{"drug":"tucatinib","rule":"framework","capture":18.1818181818,"precision":2.846975089,"auc":0.7185182919,"average_precision":2.557471854},{"drug":"tucatinib","rule":"framework_planned_weights","capture":18.1818181818,"precision":2.846975089,"auc":0.7185346058,"average_precision":2.51967202},{"drug":"tucatinib","rule":"framework_no_payments","capture":14.7727272727,"precision":2.3131672598,"auc":0.6828148579,"average_precision":1.9108972197},{"drug":"tucatinib","rule":"equal_weights","capture":18.1818181818,"precision":2.846975089,"auc":0.7035370529,"average_precision":2.20525718},{"drug":"tucatinib","rule":"total_volume","capture":10.2272727273,"precision":1.6014234875,"auc":0.6724382112,"average_precision":1.5081990459},{"drug":"tucatinib","rule":"same_cancer_volume","capture":23.8636363636,"precision":3.7366548043,"auc":0.7759793426,"average_precision":2.9350623166},{"drug":"tucatinib","rule":"same_cancer_specialty","capture":22.7272727273,"precision":3.5587188612,"auc":0.7321398711,"average_precision":4.0417781895},{"drug":"tucatinib","rule":"new_drug_count","capture":7.9545454545,"precision":1.2455516014,"auc":0.5580187814,"average_precision":2.1862303014},{"drug":"tucatinib","rule":"trained_model","capture":28.4090909091,"precision":4.4483985765,"auc":0.7953688976,"average_precision":3.5818650665},{"drug":"capmatinib","rule":"framework","capture":4.6511627907,"precision":0.3558718861,"auc":0.6273874099,"average_precision":0.6238271922},{"drug":"capmatinib","rule":"framework_planned_weights","capture":4.6511627907,"precision":0.3558718861,"auc":0.6295654343,"average_precision":0.6368863056},{"drug":"capmatinib","rule":"framework_no_payments","capture":6.976744186,"precision":0.5338078292,"auc":0.5649074132,"average_precision":0.4762730045},{"drug":"capmatinib","rule":"equal_weights","capture":6.976744186,"precision":0.5338078292,"auc":0.5984433776,"average_precision":0.5142280326},{"drug":"capmatinib","rule":"total_volume","capture":4.6511627907,"precision":0.3558718861,"auc":0.4527724089,"average_precision":0.3361567808},{"drug":"capmatinib","rule":"same_cancer_volume","capture":46.511627907,"precision":3.5587188612,"auc":0.7364372259,"average_precision":3.793289809},{"drug":"capmatinib","rule":"same_cancer_specialty","capture":46.511627907,"precision":3.5587188612,"auc":0.7364372259,"average_precision":3.793289809},{"drug":"capmatinib","rule":"new_drug_count","capture":2.3255813953,"precision":0.1779359431,"auc":0.4341158011,"average_precision":0.3260586882},{"drug":"capmatinib","rule":"trained_model","capture":41.8604651163,"precision":3.2028469751,"auc":0.7067793088,"average_precision":2.3419186486},{"drug":"selpercatinib","rule":"framework","capture":11.1111111111,"precision":0.7117437722,"auc":0.7477536146,"average_precision":0.848346681},{"drug":"selpercatinib","rule":"framework_planned_weights","capture":16.6666666667,"precision":1.0676156584,"auc":0.7552655473,"average_precision":0.8641031272},{"drug":"selpercatinib","rule":"framework_no_payments","capture":8.3333333333,"precision":0.5338078292,"auc":0.6484226926,"average_precision":0.5584282484},{"drug":"selpercatinib","rule":"equal_weights","capture":13.8888888889,"precision":0.8896797153,"auc":0.7305962411,"average_precision":0.7430266447},{"drug":"selpercatinib","rule":"total_volume","capture":0.0,"precision":0.0,"auc":0.5302846497,"average_precision":0.3428366056},{"drug":"selpercatinib","rule":"same_cancer_volume","capture":38.8888888889,"precision":2.4911032028,"auc":0.7031335278,"average_precision":4.0706629968},{"drug":"selpercatinib","rule":"same_cancer_specialty","capture":38.8888888889,"precision":2.4911032028,"auc":0.7031335278,"average_precision":4.0706629968},{"drug":"selpercatinib","rule":"new_drug_count","capture":8.3333333333,"precision":0.5338078292,"auc":0.5271947843,"average_precision":0.4438625978},{"drug":"selpercatinib","rule":"trained_model","capture":27.7777777778,"precision":1.7793594306,"auc":0.7859657349,"average_precision":1.6172380597},{"drug":"ripretinib","rule":"framework","capture":0.0,"precision":0.0,"auc":0.6647039151,"average_precision":0.2931963912},{"drug":"ripretinib","rule":"framework_planned_weights","capture":0.0,"precision":0.0,"auc":0.6757669669,"average_precision":0.3117417829},{"drug":"ripretinib","rule":"framework_no_payments","capture":5.0,"precision":0.1779359431,"auc":0.5874119326,"average_precision":0.2350814818},{"drug":"ripretinib","rule":"equal_weights","capture":0.0,"precision":0.0,"auc":0.6153192723,"average_precision":0.2356921305},{"drug":"ripretinib","rule":"total_volume","capture":10.0,"precision":0.3558718861,"auc":0.4009497904,"average_precision":0.187550789},{"drug":"ripretinib","rule":"same_cancer_volume","capture":50.0,"precision":1.7793594306,"auc":0.7613239097,"average_precision":3.4855972215},{"drug":"ripretinib","rule":"same_cancer_specialty","capture":45.0,"precision":1.6014234875,"auc":0.7631945064,"average_precision":3.4737691695},{"drug":"ripretinib","rule":"new_drug_count","capture":5.0,"precision":0.1779359431,"auc":0.4514848836,"average_precision":0.1759555504},{"drug":"ripretinib","rule":"trained_model","capture":20.0,"precision":0.7117437722,"auc":0.7481071078,"average_precision":0.6594292471},{"drug":"decitabine","rule":"framework","capture":33.3333333333,"precision":6.2277580071,"auc":0.7395073774,"average_precision":4.0913338189},{"drug":"decitabine","rule":"framework_planned_weights","capture":33.3333333333,"precision":6.2277580071,"auc":0.7371358392,"average_precision":4.0183133647},{"drug":"decitabine","rule":"framework_no_payments","capture":21.9047619048,"precision":4.0925266904,"auc":0.7577192667,"average_precision":4.7901777889},{"drug":"decitabine","rule":"equal_weights","capture":35.2380952381,"precision":6.5836298932,"auc":0.7327299647,"average_precision":4.0738218042},{"drug":"decitabine","rule":"total_volume","capture":16.1904761905,"precision":3.024911032,"auc":0.6613904009,"average_precision":2.1533264531},{"drug":"decitabine","rule":"same_cancer_volume","capture":31.4285714286,"precision":5.871886121,"auc":0.6549792886,"average_precision":5.2004644786},{"drug":"decitabine","rule":"same_cancer_specialty","capture":31.4285714286,"precision":5.871886121,"auc":0.6550511794,"average_precision":5.2029890502},{"drug":"decitabine","rule":"new_drug_count","capture":16.1904761905,"precision":3.024911032,"auc":0.661980076,"average_precision":2.1219565001},{"drug":"decitabine","rule":"trained_model","capture":32.380952381,"precision":6.0498220641,"auc":0.6337244531,"average_precision":3.3516959532},{"drug":"relugolix","rule":"framework","capture":31.25,"precision":8.0071174377,"auc":0.7791404896,"average_precision":7.3020597412},{"drug":"relugolix","rule":"framework_planned_weights","capture":32.6388888889,"precision":8.3629893238,"auc":0.7816316971,"average_precision":7.2906231},{"drug":"relugolix","rule":"framework_no_payments","capture":20.8333333333,"precision":5.3380782918,"auc":0.7476083656,"average_precision":4.4096518858},{"drug":"relugolix","rule":"equal_weights","capture":29.1666666667,"precision":7.4733096085,"auc":0.7608074443,"average_precision":6.7486174339},{"drug":"relugolix","rule":"total_volume","capture":11.1111111111,"precision":2.846975089,"auc":0.6028139748,"average_precision":1.966717733},{"drug":"relugolix","rule":"same_cancer_volume","capture":52.0833333333,"precision":13.3451957295,"auc":0.8455695584,"average_precision":14.2276294518},{"drug":"relugolix","rule":"same_cancer_specialty","capture":47.2222222222,"precision":12.0996441281,"auc":0.8315259867,"average_precision":13.2591415604},{"drug":"relugolix","rule":"new_drug_count","capture":18.75,"precision":4.8042704626,"auc":0.6205906003,"average_precision":3.498785296},{"drug":"relugolix","rule":"trained_model","capture":50.0,"precision":12.8113879004,"auc":0.8490821735,"average_precision":15.8344977303},{"drug":"tivozanib","rule":"framework","capture":38.7755102041,"precision":3.3391915641,"auc":0.8530044601,"average_precision":5.9734444468},{"drug":"tivozanib","rule":"framework_planned_weights","capture":36.7346938776,"precision":3.1634446397,"auc":0.8495193044,"average_precision":5.4849445642},{"drug":"tivozanib","rule":"framework_no_payments","capture":24.4897959184,"precision":2.1089630931,"auc":0.8169329189,"average_precision":2.1218177856},{"drug":"tivozanib","rule":"equal_weights","capture":28.5714285714,"precision":2.460456942,"auc":0.830774429,"average_precision":6.7597788149},{"drug":"tivozanib","rule":"total_volume","capture":18.3673469388,"precision":1.5817223199,"auc":0.7298779114,"average_precision":1.0596415025},{"drug":"tivozanib","rule":"same_cancer_volume","capture":42.8571428571,"precision":3.690685413,"auc":0.7203126549,"average_precision":8.9321012241},{"drug":"tivozanib","rule":"same_cancer_specialty","capture":42.8571428571,"precision":3.690685413,"auc":0.7203126549,"average_precision":8.9321012241},{"drug":"tivozanib","rule":"new_drug_count","capture":18.3673469388,"precision":1.5817223199,"auc":0.621910168,"average_precision":1.3298597039},{"drug":"tivozanib","rule":"trained_model","capture":44.8979591837,"precision":3.8664323374,"auc":0.7547695635,"average_precision":6.8903139135},{"drug":"sotorasib","rule":"framework","capture":12.962962963,"precision":2.460456942,"auc":0.7267400767,"average_precision":2.4697439228},{"drug":"sotorasib","rule":"framework_planned_weights","capture":14.8148148148,"precision":2.8119507909,"auc":0.7287306612,"average_precision":2.4961484575},{"drug":"sotorasib","rule":"framework_no_payments","capture":16.6666666667,"precision":3.1634446397,"auc":0.7237163935,"average_precision":2.4866784069},{"drug":"sotorasib","rule":"equal_weights","capture":12.962962963,"precision":2.460456942,"auc":0.7209614639,"average_precision":2.3791677465},{"drug":"sotorasib","rule":"total_volume","capture":10.1851851852,"precision":1.9332161687,"auc":0.6361503968,"average_precision":1.5599660062},{"drug":"sotorasib","rule":"same_cancer_volume","capture":37.962962963,"precision":7.2056239016,"auc":0.7370920206,"average_precision":6.4052266356},{"drug":"sotorasib","rule":"same_cancer_specialty","capture":37.962962963,"precision":7.2056239016,"auc":0.7374421399,"average_precision":6.4457318112},{"drug":"sotorasib","rule":"new_drug_count","capture":10.1851851852,"precision":1.9332161687,"auc":0.5404124833,"average_precision":1.278409371},{"drug":"sotorasib","rule":"trained_model","capture":34.2592592593,"precision":6.5026362039,"auc":0.7283788982,"average_precision":6.4117723666},{"drug":"asciminib","rule":"framework","capture":21.875,"precision":1.230228471,"auc":0.7826331335,"average_precision":0.9879195399},{"drug":"asciminib","rule":"framework_planned_weights","capture":28.125,"precision":1.5817223199,"auc":0.7799081952,"average_precision":1.0278369241},{"drug":"asciminib","rule":"framework_no_payments","capture":9.375,"precision":0.5272407733,"auc":0.7084398695,"average_precision":0.5731695808},{"drug":"asciminib","rule":"equal_weights","capture":9.375,"precision":0.5272407733,"auc":0.7425952764,"average_precision":0.6221468489},{"drug":"asciminib","rule":"total_volume","capture":21.875,"precision":1.230228471,"auc":0.5749661105,"average_precision":0.9607215474},{"drug":"asciminib","rule":"same_cancer_volume","capture":25.0,"precision":1.4059753954,"auc":0.7489640275,"average_precision":9.3103748382},{"drug":"asciminib","rule":"same_cancer_specialty","capture":28.125,"precision":1.5817223199,"auc":0.7695264283,"average_precision":9.4888574368},{"drug":"asciminib","rule":"new_drug_count","capture":3.125,"precision":0.1757469244,"auc":0.4848668114,"average_precision":0.3184783103},{"drug":"asciminib","rule":"trained_model","capture":28.125,"precision":1.5817223199,"auc":0.762880775,"average_precision":0.9535012268},{"drug":"pacritinib","rule":"framework","capture":27.5862068966,"precision":2.7826086957,"auc":0.8030431547,"average_precision":3.4067453958},{"drug":"pacritinib","rule":"framework_planned_weights","capture":31.0344827586,"precision":3.1304347826,"auc":0.8034981439,"average_precision":3.309174597},{"drug":"pacritinib","rule":"framework_no_payments","capture":18.9655172414,"precision":1.9130434783,"auc":0.7969572973,"average_precision":1.8684846771},{"drug":"pacritinib","rule":"equal_weights","capture":22.4137931034,"precision":2.2608695652,"auc":0.79193961,"average_precision":3.1095399248},{"drug":"pacritinib","rule":"total_volume","capture":15.5172413793,"precision":1.5652173913,"auc":0.6671384794,"average_precision":1.2315429156},{"drug":"pacritinib","rule":"same_cancer_volume","capture":48.275862069,"precision":4.8695652174,"auc":0.8034559595,"average_precision":7.6977905853},{"drug":"pacritinib","rule":"same_cancer_specialty","capture":48.275862069,"precision":4.8695652174,"auc":0.8034559595,"average_precision":7.6977905853},{"drug":"pacritinib","rule":"new_drug_count","capture":13.7931034483,"precision":1.3913043478,"auc":0.6101586135,"average_precision":0.9386203829},{"drug":"pacritinib","rule":"trained_model","capture":32.7586206897,"precision":3.3043478261,"auc":0.7949603165,"average_precision":4.1053564074},{"drug":"pirtobrutinib","rule":"framework","capture":26.6666666667,"precision":8.8737201365,"auc":0.7803461093,"average_precision":7.0789080407},{"drug":"pirtobrutinib","rule":"framework_planned_weights","capture":27.1794871795,"precision":9.0443686007,"auc":0.7813548344,"average_precision":6.8398465105},{"drug":"pirtobrutinib","rule":"framework_no_payments","capture":24.6153846154,"precision":8.1911262799,"auc":0.8001867432,"average_precision":6.0384526424},{"drug":"pirtobrutinib","rule":"equal_weights","capture":26.1538461538,"precision":8.7030716724,"auc":0.7856870994,"average_precision":7.1450495117},{"drug":"pirtobrutinib","rule":"total_volume","capture":12.8205128205,"precision":4.2662116041,"auc":0.6630905004,"average_precision":3.001691482},{"drug":"pirtobrutinib","rule":"same_cancer_volume","capture":35.8974358974,"precision":11.9453924915,"auc":0.8401241987,"average_precision":15.1704580273},{"drug":"pirtobrutinib","rule":"same_cancer_specialty","capture":35.8974358974,"precision":11.9453924915,"auc":0.8400258191,"average_precision":15.169321974},{"drug":"pirtobrutinib","rule":"new_drug_count","capture":21.0256410256,"precision":6.9965870307,"auc":0.635294026,"average_precision":4.1935848649},{"drug":"pirtobrutinib","rule":"trained_model","capture":36.4102564103,"precision":12.1160409556,"auc":0.838404781,"average_precision":13.4053158059},{"drug":"elacestrant","rule":"framework","capture":14.2259414226,"precision":5.8020477816,"auc":0.6845251724,"average_precision":4.3469142394},{"drug":"elacestrant","rule":"framework_planned_weights","capture":10.8786610879,"precision":4.4368600683,"auc":0.6871097914,"average_precision":4.338539334},{"drug":"elacestrant","rule":"framework_no_payments","capture":12.1338912134,"precision":4.9488054608,"auc":0.683778845,"average_precision":3.726213539},{"drug":"elacestrant","rule":"equal_weights","capture":10.8786610879,"precision":4.4368600683,"auc":0.686521334,"average_precision":3.8139774431},{"drug":"elacestrant","rule":"total_volume","capture":11.2970711297,"precision":4.6075085324,"auc":0.6925940402,"average_precision":3.9711921929},{"drug":"elacestrant","rule":"same_cancer_volume","capture":28.870292887,"precision":11.7747440273,"auc":0.8172948894,"average_precision":10.7360976002},{"drug":"elacestrant","rule":"same_cancer_specialty","capture":28.870292887,"precision":11.7747440273,"auc":0.7827168141,"average_precision":10.5907836793},{"drug":"elacestrant","rule":"new_drug_count","capture":7.949790795,"precision":3.2423208191,"auc":0.5186408674,"average_precision":2.3191955691},{"drug":"elacestrant","rule":"trained_model","capture":29.2887029289,"precision":11.9453924915,"auc":0.8247647264,"average_precision":9.1007578419},{"drug":"momelotinib","rule":"framework","capture":25.652173913,"precision":10.0682593857,"auc":0.756340974,"average_precision":8.9656687182},{"drug":"momelotinib","rule":"framework_planned_weights","capture":26.5217391304,"precision":10.409556314,"auc":0.7539230755,"average_precision":8.6545656443},{"drug":"momelotinib","rule":"framework_no_payments","capture":24.7826086957,"precision":9.7269624573,"auc":0.7852276126,"average_precision":7.6165485969},{"drug":"momelotinib","rule":"equal_weights","capture":23.4782608696,"precision":9.2150170648,"auc":0.750940357,"average_precision":8.0618461689},{"drug":"momelotinib","rule":"total_volume","capture":15.2173913043,"precision":5.9726962457,"auc":0.6863396491,"average_precision":4.19508929},{"drug":"momelotinib","rule":"same_cancer_volume","capture":36.9565217391,"precision":14.5051194539,"auc":0.7682271772,"average_precision":14.4730291804},{"drug":"momelotinib","rule":"same_cancer_specialty","capture":36.9565217391,"precision":14.5051194539,"auc":0.7682271772,"average_precision":14.4730291804},{"drug":"momelotinib","rule":"new_drug_count","capture":14.347826087,"precision":5.6313993174,"auc":0.5807467207,"average_precision":4.162008564},{"drug":"momelotinib","rule":"trained_model","capture":30.0,"precision":11.7747440273,"auc":0.7481268573,"average_precision":11.1444390912},{"drug":"fruquintinib","rule":"framework","capture":20.0,"precision":2.2184300341,"auc":0.7117352261,"average_precision":2.2823846475},{"drug":"fruquintinib","rule":"framework_planned_weights","capture":15.3846153846,"precision":1.7064846416,"auc":0.712958072,"average_precision":2.2092544443},{"drug":"fruquintinib","rule":"framework_no_payments","capture":26.1538461538,"precision":2.9010238908,"auc":0.7323215583,"average_precision":4.051781585},{"drug":"fruquintinib","rule":"equal_weights","capture":18.4615384615,"precision":2.04778157,"auc":0.6985711456,"average_precision":2.8811986245},{"drug":"fruquintinib","rule":"total_volume","capture":21.5384615385,"precision":2.3890784983,"auc":0.7310967316,"average_precision":1.8367869586},{"drug":"fruquintinib","rule":"same_cancer_volume","capture":23.0769230769,"precision":2.5597269625,"auc":0.5890333443,"average_precision":1.8236151084},{"drug":"fruquintinib","rule":"same_cancer_specialty","capture":23.0769230769,"precision":2.5597269625,"auc":0.5893311324,"average_precision":1.8440592431},{"drug":"fruquintinib","rule":"new_drug_count","capture":16.9230769231,"precision":1.8771331058,"auc":0.5572551997,"average_precision":1.796315717},{"drug":"fruquintinib","rule":"trained_model","capture":24.6153846154,"precision":2.7303754266,"auc":0.6213265104,"average_precision":2.6595107579},{"drug":"capivasertib","rule":"framework","capture":12.5,"precision":2.3890784983,"auc":0.6691153612,"average_precision":2.200888847},{"drug":"capivasertib","rule":"framework_planned_weights","capture":10.7142857143,"precision":2.04778157,"auc":0.6710622099,"average_precision":2.2151106772},{"drug":"capivasertib","rule":"framework_no_payments","capture":10.7142857143,"precision":2.04778157,"auc":0.6535020961,"average_precision":1.7369503233},{"drug":"capivasertib","rule":"equal_weights","capture":8.0357142857,"precision":1.5358361775,"auc":0.667385513,"average_precision":1.9157364971},{"drug":"capivasertib","rule":"total_volume","capture":8.9285714286,"precision":1.7064846416,"auc":0.6384825045,"average_precision":1.5465221616},{"drug":"capivasertib","rule":"same_cancer_volume","capture":25.0,"precision":4.7781569966,"auc":0.7992614287,"average_precision":4.7249492512},{"drug":"capivasertib","rule":"same_cancer_specialty","capture":31.25,"precision":5.9726962457,"auc":0.7713703199,"average_precision":5.031417435},{"drug":"capivasertib","rule":"new_drug_count","capture":6.25,"precision":1.1945392491,"auc":0.5067801123,"average_precision":1.1534302092},{"drug":"capivasertib","rule":"trained_model","capture":24.1071428571,"precision":4.6075085324,"auc":0.8075470783,"average_precision":4.1370739722}],"summary":[{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"framework","measure":"capture","value":22.1800758658,"low":17.4435312549,"high":27.5456197434},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"framework","measure":"diff_capture","value":-12.8198429801,"low":-18.7366825507,"high":-6.4550661958},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"framework","measure":"precision","value":3.7913394136,"low":2.6207519641,"high":5.0945623249},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"framework","measure":"diff_precision","value":-1.8904185139,"low":-2.8624962391,"high":-0.9477881783},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"framework_planned_weights","measure":"capture","value":22.0604364525,"low":17.6465515777,"high":26.759555303},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"framework_planned_weights","measure":"diff_capture","value":-12.9394823934,"low":-19.0997407762,"high":-6.7791289005},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"framework_planned_weights","measure":"precision","value":3.8028890248,"low":2.6013730117,"high":5.1718445192},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"framework_planned_weights","measure":"diff_precision","value":-1.8788689027,"low":-2.905677244,"high":-0.8758606168},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"framework_no_payments","measure":"capture","value":19.265455311,"low":15.3501159998,"high":23.757599599},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"framework_no_payments","measure":"diff_capture","value":-15.734463535,"low":-21.6228062562,"high":-9.3670332331},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"framework_no_payments","measure":"precision","value":3.3315563973,"low":2.3399566299,"high":4.4231657685},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"framework_no_payments","measure":"diff_precision","value":-2.3502015302,"low":-3.5575347758,"high":-1.1776267552},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"equal_weights","measure":"capture","value":21.3047233158,"low":16.6317282695,"high":26.1279297032},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"equal_weights","measure":"diff_capture","value":-13.6951955301,"low":-19.7261021547,"high":-7.6170102813},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"equal_weights","measure":"precision","value":3.6297340061,"low":2.4627171529,"high":4.9441764612},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"equal_weights","measure":"diff_precision","value":-2.0520239214,"low":-3.1261048917,"high":-1.0609199447},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"total_volume","measure":"capture","value":13.7338056512,"low":10.1532125819,"high":17.6058195747},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"total_volume","measure":"diff_capture","value":-21.2661131947,"low":-27.8949500698,"high":-14.39514645},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"total_volume","measure":"precision","value":2.2669612854,"low":1.5631413061,"high":3.0382975101},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"total_volume","measure":"diff_precision","value":-3.4147966421,"low":-4.994801284,"high":-1.97345014},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"same_cancer_volume","measure":"capture","value":34.9999188459,"low":29.9183670013,"high":39.9011665847},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"same_cancer_volume","measure":"diff_capture","value":0.0,"low":0.0,"high":0.0},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"same_cancer_volume","measure":"precision","value":5.6817579275,"low":3.9562833618,"high":7.5096292169},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"same_cancer_volume","measure":"diff_precision","value":0.0,"low":0.0,"high":0.0},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"same_cancer_specialty","measure":"capture","value":34.2983597658,"low":29.1980528277,"high":39.3066157718},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"same_cancer_specialty","measure":"diff_capture","value":-0.7015590801,"low":-2.4534967295,"high":0.903295971},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"same_cancer_specialty","measure":"precision","value":5.5885348226,"low":3.9074171708,"high":7.3866036106},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"same_cancer_specialty","measure":"diff_precision","value":-0.0932231049,"low":-0.3820564854,"high":0.1944292431},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"new_drug_count","measure":"capture","value":13.2956671663,"low":9.7925819758,"high":17.4642465607},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"new_drug_count","measure":"diff_capture","value":-21.7042516796,"low":-27.8495946897,"high":-15.2714149999},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"new_drug_count","measure":"precision","value":2.3630564496,"low":1.6180950693,"high":3.2198451334},{"set":"new launches (main)","launches":29,"physicians":15480,"rule":"new_drug_count","measure":"diff_precision","value":-3.3187014779,"low":-4.653692645,"high":-2.0454396333},{"set":"new launches (main)","launches":22,"physicians":15480,"rule":"trained_model","measure":"capture","value":31.8254620074,"low":26.0496299767,"high":37.3563064846},{"set":"new launches (main)","launches":22,"physicians":15480,"rule":"trained_model","measure":"diff_capture","value":-4.2485909358,"low":-8.8473745207,"high":-0.0331372262},{"set":"new launches (main)","launches":22,"physicians":15480,"rule":"trained_model","measure":"precision","value":4.935904218,"low":3.4202257572,"high":6.7004293212},{"set":"new launches (main)","launches":22,"physicians":15480,"rule":"trained_model","measure":"diff_precision","value":-0.4393612833,"low":-1.0333626012,"high":0.1185192438},{"set":"all launches","launches":33,"physicians":15480,"rule":"framework","measure":"capture","value":21.9628611142,"low":17.54449868,"high":26.8922260353},{"set":"all launches","launches":33,"physicians":15480,"rule":"framework","measure":"diff_capture","value":-13.0907676901,"low":-18.598765933,"high":-7.1469766219},{"set":"all launches","launches":33,"physicians":15480,"rule":"framework","measure":"precision","value":5.6472003799,"low":3.1644119901,"high":9.124946426},{"set":"all launches","launches":33,"physicians":15480,"rule":"framework","measure":"diff_precision","value":-2.661618538,"low":-4.0365665663,"high":-1.4943055727},{"set":"all launches","launches":33,"physicians":15480,"rule":"framework_planned_weights","measure":"capture","value":22.1185529775,"low":18.0728120416,"high":26.8277117966},{"set":"all launches","launches":33,"physicians":15480,"rule":"framework_planned_weights","measure":"diff_capture","value":-12.9350758268,"low":-18.5716711733,"high":-7.1754596159},{"set":"all launches","launches":33,"physicians":15480,"rule":"framework_planned_weights","measure":"precision","value":5.7537665846,"low":3.2396633684,"high":9.293724824},{"set":"all launches","launches":33,"physicians":15480,"rule":"framework_planned_weights","measure":"diff_precision","value":-2.5550523334,"low":-3.9250207551,"high":-1.3099253126},{"set":"all launches","launches":33,"physicians":15480,"rule":"framework_no_payments","measure":"capture","value":19.4971298772,"low":16.0634851689,"high":23.5412841424},{"set":"all launches","launches":33,"physicians":15480,"rule":"framework_no_payments","measure":"diff_capture","value":-15.5564989271,"low":-21.3321924307,"high":-9.2533206789},{"set":"all launches","launches":33,"physicians":15480,"rule":"framework_no_payments","measure":"precision","value":5.5288269591,"low":2.9109161469,"high":9.5206600059},{"set":"all launches","launches":33,"physicians":15480,"rule":"framework_no_payments","measure":"diff_precision","value":-2.7799919589,"low":-3.9364646787,"high":-1.5726311087},{"set":"all launches","launches":33,"physicians":15480,"rule":"equal_weights","measure":"capture","value":21.4257509846,"low":17.1523681421,"high":26.2145578411},{"set":"all launches","launches":33,"physicians":15480,"rule":"equal_weights","measure":"diff_capture","value":-13.6278778197,"low":-19.2135075243,"high":-7.7381089523},{"set":"all launches","launches":33,"physicians":15480,"rule":"equal_weights","measure":"precision","value":5.6285364713,"low":3.0925565498,"high":9.3069600315},{"set":"all launches","launches":33,"physicians":15480,"rule":"equal_weights","measure":"diff_precision","value":-2.6802824467,"low":-3.9425262852,"high":-1.4869410088},{"set":"all launches","launches":33,"physicians":15480,"rule":"total_volume","measure":"capture","value":13.5023055555,"low":10.3948014821,"high":17.29203295},{"set":"all launches","launches":33,"physicians":15480,"rule":"total_volume","measure":"diff_capture","value":-21.5513232489,"low":-27.7611424477,"high":-14.9827156523},{"set":"all launches","launches":33,"physicians":15480,"rule":"total_volume","measure":"precision","value":3.7664668287,"low":1.896865504,"high":6.6743400906},{"set":"all launches","launches":33,"physicians":15480,"rule":"total_volume","measure":"diff_precision","value":-4.5423520893,"low":-6.5903369572,"high":-2.7299115393},{"set":"all launches","launches":33,"physicians":15480,"rule":"same_cancer_volume","measure":"capture","value":35.0536288043,"low":29.8894451518,"high":40.0965341201},{"set":"all launches","launches":33,"physicians":15480,"rule":"same_cancer_volume","measure":"diff_capture","value":0.0,"low":0.0,"high":0.0},{"set":"all launches","launches":33,"physicians":15480,"rule":"same_cancer_volume","measure":"precision","value":8.308818918,"low":4.9131593679,"high":12.9167748783},{"set":"all launches","launches":33,"physicians":15480,"rule":"same_cancer_volume","measure":"diff_precision","value":0.0,"low":0.0,"high":0.0},{"set":"all launches","launches":33,"physicians":15480,"rule":"same_cancer_specialty","measure":"capture","value":34.217118811,"low":29.1464215936,"high":39.6394644656},{"set":"all launches","launches":33,"physicians":15480,"rule":"same_cancer_specialty","measure":"diff_capture","value":-0.8365099933,"low":-2.3667338987,"high":0.8255008844},{"set":"all launches","launches":33,"physicians":15480,"rule":"same_cancer_specialty","measure":"precision","value":7.1147510973,"low":4.8050266512,"high":9.7601855302},{"set":"all launches","launches":33,"physicians":15480,"rule":"same_cancer_specialty","measure":"diff_precision","value":-1.1940678207,"low":-3.6230502698,"high":0.1312583473},{"set":"all launches","launches":33,"physicians":15480,"rule":"new_drug_count","measure":"capture","value":13.2705626924,"low":10.114271162,"high":17.0303953238},{"set":"all launches","launches":33,"physicians":15480,"rule":"new_drug_count","measure":"diff_capture","value":-21.7830661119,"low":-27.6299900685,"high":-15.6191003395},{"set":"all launches","launches":33,"physicians":15480,"rule":"new_drug_count","measure":"precision","value":3.968675006,"low":1.8998638542,"high":7.2279265657},{"set":"all launches","launches":33,"physicians":15480,"rule":"new_drug_count","measure":"diff_precision","value":-4.340143912,"low":-6.1420374607,"high":-2.7534958618},{"set":"all launches","launches":25,"physicians":15480,"rule":"trained_model","measure":"capture","value":32.4054022615,"low":27.0423306459,"high":37.7017102547},{"set":"all launches","launches":25,"physicians":15480,"rule":"trained_model","measure":"diff_capture","value":-4.4466469135,"low":-8.591891652,"high":-0.5234481514},{"set":"all launches","launches":25,"physicians":15480,"rule":"trained_model","measure":"precision","value":5.6564304202,"low":3.9222381643,"high":7.4509190304},{"set":"all launches","launches":25,"physicians":15480,"rule":"trained_model","measure":"diff_precision","value":-0.620565471,"low":-1.1912670596,"high":-0.0436851923}],"list_size":[{"rule":"same_cancer_volume","list_share":1.0,"capture":16.9120079036,"low":12.9957652361,"high":21.3448387703,"times_random":16.9120079036,"times_low":12.9957652361,"times_high":21.3448387703,"launches_above_random":29,"lowest_launch":2.7586206897},{"rule":"same_cancer_volume","list_share":2.0,"capture":24.0550043239,"low":19.7962903638,"high":29.0754511849,"times_random":12.0275021619,"times_low":9.8981451819,"times_high":14.5377255924,"launches_above_random":29,"lowest_launch":4.8275862069},{"rule":"same_cancer_volume","list_share":5.0,"capture":35.0509332144,"low":29.9190373517,"high":40.254118205,"times_random":7.0101866429,"times_low":5.9838074703,"times_high":8.050823641,"launches_above_random":29,"lowest_launch":8.9655172414},{"rule":"same_cancer_volume","list_share":10.0,"capture":44.8863222224,"low":39.7596277463,"high":50.3716180069,"times_random":4.4886322222,"times_low":3.9759627746,"times_high":5.0371618007,"launches_above_random":29,"lowest_launch":16.5517241379},{"rule":"same_cancer_volume","list_share":20.0,"capture":59.6221639388,"low":53.5917888076,"high":65.5609317897,"times_random":2.9811081969,"times_low":2.6795894404,"times_high":3.2780465895,"launches_above_random":29,"lowest_launch":23.4482758621},{"rule":"framework","list_share":1.0,"capture":6.5453752738,"low":4.3046886167,"high":9.1732271554,"times_random":6.5453752738,"times_low":4.3046886167,"times_high":9.1732271554,"launches_above_random":25,"lowest_launch":0.0},{"rule":"framework","list_share":2.0,"capture":12.2557347964,"low":8.9434372388,"high":15.9921476627,"times_random":6.1278673982,"times_low":4.4717186194,"times_high":7.9960738313,"launches_above_random":27,"lowest_launch":0.0},{"rule":"framework","list_share":5.0,"capture":22.1800758658,"low":17.8007681217,"high":27.5307714315,"times_random":4.4360151732,"times_low":3.5601536243,"times_high":5.5061542863,"launches_above_random":27,"lowest_launch":0.0},{"rule":"framework","list_share":10.0,"capture":34.5555132996,"low":29.2326654154,"high":40.442163627,"times_random":3.45555133,"times_low":2.9232665415,"times_high":4.0442163627,"launches_above_random":28,"lowest_launch":0.0},{"rule":"framework","list_share":20.0,"capture":51.5569593054,"low":46.2417210661,"high":57.2831022474,"times_random":2.5778479653,"times_low":2.3120860533,"times_high":2.8641551124,"launches_above_random":29,"lowest_launch":33.9285714286},{"rule":"total_volume","list_share":1.0,"capture":3.0453336333,"low":1.6893169538,"high":4.9345932872,"times_random":3.0453336333,"times_low":1.6893169538,"times_high":4.9345932872,"launches_above_random":19,"lowest_launch":0.0},{"rule":"total_volume","list_share":2.0,"capture":6.0259837578,"low":3.7935246494,"high":8.8750255864,"times_random":3.0129918789,"times_low":1.8967623247,"times_high":4.4375127932,"launches_above_random":23,"lowest_launch":0.0},{"rule":"total_volume","list_share":5.0,"capture":13.7338056512,"low":10.0298495689,"high":17.9487842047,"times_random":2.7467611302,"times_low":2.0059699138,"times_high":3.5897568409,"launches_above_random":25,"lowest_launch":0.0},{"rule":"total_volume","list_share":10.0,"capture":23.440458378,"low":18.7787533401,"high":28.3977341403,"times_random":2.3440458378,"times_low":1.877875334,"times_high":2.839773414,"launches_above_random":27,"lowest_launch":5.5555555556},{"rule":"total_volume","list_share":20.0,"capture":36.5922512397,"low":30.5635308677,"high":42.7646979899,"times_random":1.829612562,"times_low":1.5281765434,"times_high":2.1382348995,"launches_above_random":25,"lowest_launch":11.6279069767}],"within_volume":[{"drug":"palbociclib","rule":"framework","volume_fifth":1,"adopters":127,"auc":0.5217312883},{"drug":"palbociclib","rule":"framework","volume_fifth":2,"adopters":277,"auc":0.5599323414},{"drug":"palbociclib","rule":"framework","volume_fifth":3,"adopters":522,"auc":0.5517961044},{"drug":"palbociclib","rule":"framework","volume_fifth":4,"adopters":712,"auc":0.5301212165},{"drug":"palbociclib","rule":"framework","volume_fifth":5,"adopters":901,"auc":0.6181763473},{"drug":"palbociclib","rule":"framework_no_payments","volume_fifth":1,"adopters":127,"auc":0.6645499289},{"drug":"palbociclib","rule":"framework_no_payments","volume_fifth":2,"adopters":277,"auc":0.5990394386},{"drug":"palbociclib","rule":"framework_no_payments","volume_fifth":3,"adopters":522,"auc":0.55233235},{"drug":"palbociclib","rule":"framework_no_payments","volume_fifth":4,"adopters":712,"auc":0.561743199},{"drug":"palbociclib","rule":"framework_no_payments","volume_fifth":5,"adopters":901,"auc":0.6392748798},{"drug":"palbociclib","rule":"equal_weights","volume_fifth":1,"adopters":127,"auc":0.5062071625},{"drug":"palbociclib","rule":"equal_weights","volume_fifth":2,"adopters":277,"auc":0.5488314649},{"drug":"palbociclib","rule":"equal_weights","volume_fifth":3,"adopters":522,"auc":0.5417322644},{"drug":"palbociclib","rule":"equal_weights","volume_fifth":4,"adopters":712,"auc":0.535269603},{"drug":"palbociclib","rule":"equal_weights","volume_fifth":5,"adopters":901,"auc":0.6279033173},{"drug":"palbociclib","rule":"total_volume","volume_fifth":1,"adopters":127,"auc":0.6218212652},{"drug":"palbociclib","rule":"total_volume","volume_fifth":2,"adopters":277,"auc":0.5713006716},{"drug":"palbociclib","rule":"total_volume","volume_fifth":3,"adopters":522,"auc":0.5480404744},{"drug":"palbociclib","rule":"total_volume","volume_fifth":4,"adopters":712,"auc":0.5368538042},{"drug":"palbociclib","rule":"total_volume","volume_fifth":5,"adopters":901,"auc":0.5194223702},{"drug":"palbociclib","rule":"same_cancer_volume","volume_fifth":1,"adopters":127,"auc":0.7934822721},{"drug":"palbociclib","rule":"same_cancer_volume","volume_fifth":2,"adopters":277,"auc":0.7645777743},{"drug":"palbociclib","rule":"same_cancer_volume","volume_fifth":3,"adopters":522,"auc":0.715286694},{"drug":"palbociclib","rule":"same_cancer_volume","volume_fifth":4,"adopters":712,"auc":0.6908919662},{"drug":"palbociclib","rule":"same_cancer_volume","volume_fifth":5,"adopters":901,"auc":0.6994011592},{"drug":"palbociclib","rule":"new_drug_count","volume_fifth":1,"adopters":127,"auc":0.4740476753},{"drug":"palbociclib","rule":"new_drug_count","volume_fifth":2,"adopters":277,"auc":0.4959933581},{"drug":"palbociclib","rule":"new_drug_count","volume_fifth":3,"adopters":522,"auc":0.4985734083},{"drug":"palbociclib","rule":"new_drug_count","volume_fifth":4,"adopters":712,"auc":0.5025544041},{"drug":"palbociclib","rule":"new_drug_count","volume_fifth":5,"adopters":901,"auc":0.5675146134},{"drug":"abemaciclib","rule":"framework","volume_fifth":1,"adopters":5,"auc":0.6717924528},{"drug":"abemaciclib","rule":"framework","volume_fifth":2,"adopters":14,"auc":0.5558976788},{"drug":"abemaciclib","rule":"framework","volume_fifth":3,"adopters":27,"auc":0.5861459934},{"drug":"abemaciclib","rule":"framework","volume_fifth":4,"adopters":45,"auc":0.6042200855},{"drug":"abemaciclib","rule":"framework","volume_fifth":5,"adopters":88,"auc":0.6203753291},{"drug":"abemaciclib","rule":"framework_no_payments","volume_fifth":1,"adopters":5,"auc":0.7153773585},{"drug":"abemaciclib","rule":"framework_no_payments","volume_fifth":2,"adopters":14,"auc":0.6674900183},{"drug":"abemaciclib","rule":"framework_no_payments","volume_fifth":3,"adopters":27,"auc":0.5864815698},{"drug":"abemaciclib","rule":"framework_no_payments","volume_fifth":4,"adopters":45,"auc":0.6616452991},{"drug":"abemaciclib","rule":"framework_no_payments","volume_fifth":5,"adopters":88,"auc":0.6449547017},{"drug":"abemaciclib","rule":"equal_weights","volume_fifth":1,"adopters":5,"auc":0.6493396226},{"drug":"abemaciclib","rule":"equal_weights","volume_fifth":2,"adopters":14,"auc":0.538962577},{"drug":"abemaciclib","rule":"equal_weights","volume_fifth":3,"adopters":27,"auc":0.5974319575},{"drug":"abemaciclib","rule":"equal_weights","volume_fifth":4,"adopters":45,"auc":0.6450534188},{"drug":"abemaciclib","rule":"equal_weights","volume_fifth":5,"adopters":88,"auc":0.6402100906},{"drug":"abemaciclib","rule":"total_volume","volume_fifth":1,"adopters":5,"auc":0.5892924528},{"drug":"abemaciclib","rule":"total_volume","volume_fifth":2,"adopters":14,"auc":0.6534310076},{"drug":"abemaciclib","rule":"total_volume","volume_fifth":3,"adopters":27,"auc":0.5356859005},{"drug":"abemaciclib","rule":"total_volume","volume_fifth":4,"adopters":45,"auc":0.5354220085},{"drug":"abemaciclib","rule":"total_volume","volume_fifth":5,"adopters":88,"auc":0.5403222207},{"drug":"abemaciclib","rule":"same_cancer_volume","volume_fifth":1,"adopters":5,"auc":0.781745283},{"drug":"abemaciclib","rule":"same_cancer_volume","volume_fifth":2,"adopters":14,"auc":0.7421330446},{"drug":"abemaciclib","rule":"same_cancer_volume","volume_fifth":3,"adopters":27,"auc":0.7809127678},{"drug":"abemaciclib","rule":"same_cancer_volume","volume_fifth":4,"adopters":45,"auc":0.6882638889},{"drug":"abemaciclib","rule":"same_cancer_volume","volume_fifth":5,"adopters":88,"auc":0.6630405677},{"drug":"abemaciclib","rule":"new_drug_count","volume_fifth":1,"adopters":5,"auc":0.565754717},{"drug":"abemaciclib","rule":"new_drug_count","volume_fifth":2,"adopters":14,"auc":0.5913920282},{"drug":"abemaciclib","rule":"new_drug_count","volume_fifth":3,"adopters":27,"auc":0.5554319221},{"drug":"abemaciclib","rule":"new_drug_count","volume_fifth":4,"adopters":45,"auc":0.6151228632},{"drug":"abemaciclib","rule":"new_drug_count","volume_fifth":5,"adopters":88,"auc":0.6010593788},{"drug":"abemaciclib","rule":"trained_model","volume_fifth":1,"adopters":5,"auc":0.8335849057},{"drug":"abemaciclib","rule":"trained_model","volume_fifth":2,"adopters":14,"auc":0.7335386073},{"drug":"abemaciclib","rule":"trained_model","volume_fifth":3,"adopters":27,"auc":0.7830410286},{"drug":"abemaciclib","rule":"trained_model","volume_fifth":4,"adopters":45,"auc":0.7114423077},{"drug":"abemaciclib","rule":"trained_model","volume_fifth":5,"adopters":88,"auc":0.6788280448},{"drug":"apalutamide","rule":"framework","volume_fifth":1,"adopters":18,"auc":0.6052799469},{"drug":"apalutamide","rule":"framework","volume_fifth":2,"adopters":37,"auc":0.7162350024},{"drug":"apalutamide","rule":"framework","volume_fifth":3,"adopters":58,"auc":0.6935821064},{"drug":"apalutamide","rule":"framework","volume_fifth":4,"adopters":61,"auc":0.6903682763},{"drug":"apalutamide","rule":"framework","volume_fifth":5,"adopters":100,"auc":0.6532553699},{"drug":"apalutamide","rule":"framework_no_payments","volume_fifth":1,"adopters":18,"auc":0.6790562956},{"drug":"apalutamide","rule":"framework_no_payments","volume_fifth":2,"adopters":37,"auc":0.7578275681},{"drug":"apalutamide","rule":"framework_no_payments","volume_fifth":3,"adopters":58,"auc":0.7430743898},{"drug":"apalutamide","rule":"framework_no_payments","volume_fifth":4,"adopters":61,"auc":0.7447800636},{"drug":"apalutamide","rule":"framework_no_payments","volume_fifth":5,"adopters":100,"auc":0.725627685},{"drug":"apalutamide","rule":"equal_weights","volume_fifth":1,"adopters":18,"auc":0.5849410504},{"drug":"apalutamide","rule":"equal_weights","volume_fifth":2,"adopters":37,"auc":0.7046439396},{"drug":"apalutamide","rule":"equal_weights","volume_fifth":3,"adopters":58,"auc":0.687374887},{"drug":"apalutamide","rule":"equal_weights","volume_fifth":4,"adopters":61,"auc":0.6999131931},{"drug":"apalutamide","rule":"equal_weights","volume_fifth":5,"adopters":100,"auc":0.6891217184},{"drug":"apalutamide","rule":"total_volume","volume_fifth":1,"adopters":18,"auc":0.6060200071},{"drug":"apalutamide","rule":"total_volume","volume_fifth":2,"adopters":37,"auc":0.5612178444},{"drug":"apalutamide","rule":"total_volume","volume_fifth":3,"adopters":58,"auc":0.5372877115},{"drug":"apalutamide","rule":"total_volume","volume_fifth":4,"adopters":61,"auc":0.5526910136},{"drug":"apalutamide","rule":"total_volume","volume_fifth":5,"adopters":100,"auc":0.5646515513},{"drug":"apalutamide","rule":"same_cancer_volume","volume_fifth":1,"adopters":18,"auc":0.671706732},{"drug":"apalutamide","rule":"same_cancer_volume","volume_fifth":2,"adopters":37,"auc":0.801405205},{"drug":"apalutamide","rule":"same_cancer_volume","volume_fifth":3,"adopters":58,"auc":0.7848500258},{"drug":"apalutamide","rule":"same_cancer_volume","volume_fifth":4,"adopters":61,"auc":0.7786731605},{"drug":"apalutamide","rule":"same_cancer_volume","volume_fifth":5,"adopters":100,"auc":0.7690429594},{"drug":"apalutamide","rule":"new_drug_count","volume_fifth":1,"adopters":18,"auc":0.4956361966},{"drug":"apalutamide","rule":"new_drug_count","volume_fifth":2,"adopters":37,"auc":0.5110274779},{"drug":"apalutamide","rule":"new_drug_count","volume_fifth":3,"adopters":58,"auc":0.5052507103},{"drug":"apalutamide","rule":"new_drug_count","volume_fifth":4,"adopters":61,"auc":0.5271713245},{"drug":"apalutamide","rule":"new_drug_count","volume_fifth":5,"adopters":100,"auc":0.5559451074},{"drug":"apalutamide","rule":"trained_model","volume_fifth":1,"adopters":18,"auc":0.5845837799},{"drug":"apalutamide","rule":"trained_model","volume_fifth":2,"adopters":37,"auc":0.7653044611},{"drug":"apalutamide","rule":"trained_model","volume_fifth":3,"adopters":58,"auc":0.7510130118},{"drug":"apalutamide","rule":"trained_model","volume_fifth":4,"adopters":61,"auc":0.7750395624},{"drug":"apalutamide","rule":"trained_model","volume_fifth":5,"adopters":100,"auc":0.7652553699},{"drug":"darolutamide","rule":"framework","volume_fifth":1,"adopters":7,"auc":0.8698817106},{"drug":"darolutamide","rule":"framework","volume_fifth":2,"adopters":13,"auc":0.8613207878},{"drug":"darolutamide","rule":"framework","volume_fifth":3,"adopters":19,"auc":0.9159339998},{"drug":"darolutamide","rule":"framework","volume_fifth":4,"adopters":26,"auc":0.7857420357},{"drug":"darolutamide","rule":"framework","volume_fifth":5,"adopters":33,"auc":0.7640104407},{"drug":"darolutamide","rule":"framework_no_payments","volume_fifth":1,"adopters":7,"auc":0.9477122059},{"drug":"darolutamide","rule":"framework_no_payments","volume_fifth":2,"adopters":13,"auc":0.8954464066},{"drug":"darolutamide","rule":"framework_no_payments","volume_fifth":3,"adopters":19,"auc":0.8736119475},{"drug":"darolutamide","rule":"framework_no_payments","volume_fifth":4,"adopters":26,"auc":0.8188881825},{"drug":"darolutamide","rule":"framework_no_payments","volume_fifth":5,"adopters":33,"auc":0.7690213978},{"drug":"darolutamide","rule":"equal_weights","volume_fifth":1,"adopters":7,"auc":0.8367346939},{"drug":"darolutamide","rule":"equal_weights","volume_fifth":2,"adopters":13,"auc":0.8303549486},{"drug":"darolutamide","rule":"equal_weights","volume_fifth":3,"adopters":19,"auc":0.8825484765},{"drug":"darolutamide","rule":"equal_weights","volume_fifth":4,"adopters":26,"auc":0.8252189729},{"drug":"darolutamide","rule":"equal_weights","volume_fifth":5,"adopters":33,"auc":0.7772148012},{"drug":"darolutamide","rule":"total_volume","volume_fifth":1,"adopters":7,"auc":0.5540426362},{"drug":"darolutamide","rule":"total_volume","volume_fifth":2,"adopters":13,"auc":0.6280939508},{"drug":"darolutamide","rule":"total_volume","volume_fifth":3,"adopters":19,"auc":0.6031313983},{"drug":"darolutamide","rule":"total_volume","volume_fifth":4,"adopters":26,"auc":0.4997086247},{"drug":"darolutamide","rule":"total_volume","volume_fifth":5,"adopters":33,"auc":0.5811942548},{"drug":"darolutamide","rule":"same_cancer_volume","volume_fifth":1,"adopters":7,"auc":0.8990640842},{"drug":"darolutamide","rule":"same_cancer_volume","volume_fifth":2,"adopters":13,"auc":0.9391917986},{"drug":"darolutamide","rule":"same_cancer_volume","volume_fifth":3,"adopters":19,"auc":0.9868842587},{"drug":"darolutamide","rule":"same_cancer_volume","volume_fifth":4,"adopters":26,"auc":0.9336547291},{"drug":"darolutamide","rule":"same_cancer_volume","volume_fifth":5,"adopters":33,"auc":0.8034420669},{"drug":"darolutamide","rule":"new_drug_count","volume_fifth":1,"adopters":7,"auc":0.5389964903},{"drug":"darolutamide","rule":"new_drug_count","volume_fifth":2,"adopters":13,"auc":0.5488712565},{"drug":"darolutamide","rule":"new_drug_count","volume_fifth":3,"adopters":19,"auc":0.6814645309},{"drug":"darolutamide","rule":"new_drug_count","volume_fifth":4,"adopters":26,"auc":0.7082185491},{"drug":"darolutamide","rule":"new_drug_count","volume_fifth":5,"adopters":33,"auc":0.7035509401},{"drug":"darolutamide","rule":"trained_model","volume_fifth":1,"adopters":7,"auc":0.9352008319},{"drug":"darolutamide","rule":"trained_model","volume_fifth":2,"adopters":13,"auc":0.9527437419},{"drug":"darolutamide","rule":"trained_model","volume_fifth":3,"adopters":19,"auc":0.9854751295},{"drug":"darolutamide","rule":"trained_model","volume_fifth":4,"adopters":26,"auc":0.9233594688},{"drug":"darolutamide","rule":"trained_model","volume_fifth":5,"adopters":33,"auc":0.7938668118},{"drug":"zanubrutinib","rule":"framework","volume_fifth":1,"adopters":2,"auc":0.5273490695},{"drug":"zanubrutinib","rule":"framework","volume_fifth":2,"adopters":2,"auc":0.4972752044},{"drug":"zanubrutinib","rule":"framework","volume_fifth":3,"adopters":2,"auc":0.6427111717},{"drug":"zanubrutinib","rule":"framework","volume_fifth":4,"adopters":1,"auc":0.6945074898},{"drug":"zanubrutinib","rule":"framework","volume_fifth":5,"adopters":2,"auc":0.9691189827},{"drug":"zanubrutinib","rule":"framework_no_payments","volume_fifth":1,"adopters":2,"auc":0.5403994553},{"drug":"zanubrutinib","rule":"framework_no_payments","volume_fifth":2,"adopters":2,"auc":0.450613079},{"drug":"zanubrutinib","rule":"framework_no_payments","volume_fifth":3,"adopters":2,"auc":0.7321752952},{"drug":"zanubrutinib","rule":"framework_no_payments","volume_fifth":4,"adopters":1,"auc":0.9891057649},{"drug":"zanubrutinib","rule":"framework_no_payments","volume_fifth":5,"adopters":2,"auc":0.810626703},{"drug":"zanubrutinib","rule":"equal_weights","volume_fifth":1,"adopters":2,"auc":0.5125964594},{"drug":"zanubrutinib","rule":"equal_weights","volume_fifth":2,"adopters":2,"auc":0.4769527702},{"drug":"zanubrutinib","rule":"equal_weights","volume_fifth":3,"adopters":2,"auc":0.6402134423},{"drug":"zanubrutinib","rule":"equal_weights","volume_fifth":4,"adopters":1,"auc":0.9133000454},{"drug":"zanubrutinib","rule":"equal_weights","volume_fifth":5,"adopters":2,"auc":0.8757947321},{"drug":"zanubrutinib","rule":"total_volume","volume_fifth":1,"adopters":2,"auc":0.4995460735},{"drug":"zanubrutinib","rule":"total_volume","volume_fifth":2,"adopters":2,"auc":0.7442098093},{"drug":"zanubrutinib","rule":"total_volume","volume_fifth":3,"adopters":2,"auc":0.9062216167},{"drug":"zanubrutinib","rule":"total_volume","volume_fifth":4,"adopters":1,"auc":0.9069450749},{"drug":"zanubrutinib","rule":"total_volume","volume_fifth":5,"adopters":2,"auc":0.5077202543},{"drug":"zanubrutinib","rule":"same_cancer_volume","volume_fifth":1,"adopters":2,"auc":0.7346799818},{"drug":"zanubrutinib","rule":"same_cancer_volume","volume_fifth":2,"adopters":2,"auc":0.6179609446},{"drug":"zanubrutinib","rule":"same_cancer_volume","volume_fifth":3,"adopters":2,"auc":0.6515667575},{"drug":"zanubrutinib","rule":"same_cancer_volume","volume_fifth":4,"adopters":1,"auc":0.9527916478},{"drug":"zanubrutinib","rule":"same_cancer_volume","volume_fifth":5,"adopters":2,"auc":0.9763851045},{"drug":"zanubrutinib","rule":"new_drug_count","volume_fifth":1,"adopters":2,"auc":0.4675442578},{"drug":"zanubrutinib","rule":"new_drug_count","volume_fifth":2,"adopters":2,"auc":0.4339237057},{"drug":"zanubrutinib","rule":"new_drug_count","volume_fifth":3,"adopters":2,"auc":0.6626930064},{"drug":"zanubrutinib","rule":"new_drug_count","volume_fifth":4,"adopters":1,"auc":0.8751702224},{"drug":"zanubrutinib","rule":"new_drug_count","volume_fifth":5,"adopters":2,"auc":0.6410081744},{"drug":"zanubrutinib","rule":"trained_model","volume_fifth":1,"adopters":2,"auc":0.7136858829},{"drug":"zanubrutinib","rule":"trained_model","volume_fifth":2,"adopters":2,"auc":0.5992279746},{"drug":"zanubrutinib","rule":"trained_model","volume_fifth":3,"adopters":2,"auc":0.5085149864},{"drug":"zanubrutinib","rule":"trained_model","volume_fifth":4,"adopters":1,"auc":0.9337267363},{"drug":"zanubrutinib","rule":"trained_model","volume_fifth":5,"adopters":2,"auc":0.9927338783}]};
+
+const RULE_LABELS = {
+  same_cancer_volume: "Same-Cancer Prescribing (Simple Rule)",
+  same_cancer_specialty: "Same-Cancer + Oncology Specialty",
+  trained_model: "Trained Ridge-Logistic ML (Prior Launches)",
+  framework: "3-Dimension Composite Score (EAP)",
+  framework_planned_weights: "Composite (Planned Weights)",
+  equal_weights: "Composite (Equal Weights)",
+  framework_no_payments: "Composite (No Open Payments)",
+  total_volume: "Total Oncology Prescribing Volume",
+  new_drug_count: "Prior New-Drug Count Only",
+};
+
+const RULE_COLORS = {
+  same_cancer_volume: "#0f766e",
+  same_cancer_specialty: "#0d9488",
+  trained_model: "#1d4ed8",
+  framework: "#b45309",
+  framework_planned_weights: "#d97706",
+  equal_weights: "#64748b",
+  framework_no_payments: "#7c3aed",
+  total_volume: "#be123c",
+  new_drug_count: "#94a3b8",
+};
+
+const tip = document.getElementById("tooltip");
+function showTip(evt, html) {
+  tip.innerHTML = html;
+  tip.style.opacity = "1";
+  const x = Math.min(window.innerWidth - 300, evt.clientX + 14);
+  const y = Math.min(window.innerHeight - 120, evt.clientY + 14);
+  tip.style.left = Math.max(10, x) + "px";
+  tip.style.top = Math.max(10, y) + "px";
+}
+function hideTip() { tip.style.opacity = "0"; }
+
+// Populate KPI Strip dynamically from s2_summary.csv & s2_launches.csv
+function renderKPIs() {
+  const mainCap = DATA.summary.find(d => d.set === "new launches (main)" && d.rule === "same_cancer_volume" && d.measure === "capture");
+  const compDiff = DATA.summary.find(d => d.set === "new launches (main)" && d.rule === "framework" && d.measure === "diff_capture");
+  const mlDiff = DATA.summary.find(d => d.set === "new launches (main)" && d.rule === "trained_model" && d.measure === "diff_capture");
+  const eligible = DATA.launches.filter(d => d.status === "eligible");
+  const cancers = new Set(eligible.map(d => d.cancer)).size;
+
+  // Count how many launches same_cancer_volume beats framework on capture
+  const perfByDrug = {};
+  DATA.performance.forEach(p => {
+    (perfByDrug[p.drug] ||= {})[p.rule] = p;
+  });
+  let winsVsComp = 0, totalComp = 0;
+  Object.values(perfByDrug).forEach(m => {
+    if (m.same_cancer_volume && m.framework) {
+      totalComp++;
+      if (m.same_cancer_volume.capture > m.framework.capture) winsVsComp++;
+    }
+  });
+
+  const kpis = [
+    { label: "Top-5% Capture (Simple Rule)", value: mainCap.value.toFixed(1) + "%", sub: `95% CI: ${mainCap.low.toFixed(1)}%–${mainCap.high.toFixed(1)}% (~${(mainCap.value/5).toFixed(1)}× chance)`, cls: "teal" },
+    { label: "Advantage vs. 3-Dim Composite", value: "+" + Math.abs(compDiff.value).toFixed(1) + " pp", sub: `Wins ${winsVsComp}/${totalComp} eligible launches (p < 0.001)`, cls: "" },
+    { label: "Advantage vs. Ridge-Logistic ML", value: "+" + Math.abs(mlDiff.value).toFixed(1) + " pp", sub: `95% CI: +${Math.abs(mlDiff.high).toFixed(1)} to +${Math.abs(mlDiff.low).toFixed(1)} pp`, cls: "" },
+    { label: "Federal Evidence Scope", value: mainCap.physicians.toLocaleString(), sub: `U.S. oncologists · ${eligible.length} launches · ${cancers} cancer types`, cls: "" },
+  ];
+  document.getElementById("kpiGrid").innerHTML = kpis.map(k => `
+    <div class="kpi-card">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value num ${k.cls}">${k.value}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>
+  `).join("");
+}
+
+// Tabs
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+// ================= TAB 1: FOREST CHART =================
+let activeSet = "new launches (main)";
+let activeMetric = "capture";
+
+function renderForest() {
+  const rows = DATA.summary
+    .filter(d => d.set === activeSet && d.measure === activeMetric)
+    .sort((a, b) => b.value - a.value);
+
+  const W = 860, rowH = 38, padL = 290, padR = 95, padT = 24, padB = 38;
+  const H = padT + rows.length * rowH + padB;
+
+  const vals = rows.flatMap(r => [r.low, r.high, r.value, 0]);
+  const minV = activeMetric === "diff_capture" ? Math.min(-30, Math.floor(Math.min(...vals) - 2)) : 0;
+  const maxV = activeMetric === "diff_capture" ? Math.max(4, Math.ceil(Math.max(...vals) + 2)) : Math.ceil(Math.max(...vals) * 1.12);
+  const scaleX = v => padL + ((v - minV) / (maxV - minV)) * (W - padL - padR);
+
+  let ticks = [];
+  const step = activeMetric === "precision" ? 2 : (activeMetric === "diff_capture" ? 5 : 10);
+  for (let t = Math.ceil(minV / step) * step; t <= maxV; t += step) ticks.push(t);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+  // Grid lines
+  ticks.forEach(t => {
+    const x = scaleX(t);
+    const isZero = t === 0;
+    svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="${isZero ? '#64748b' : '#e2e8f0'}" stroke-width="${isZero ? 1.5 : 1}" ${isZero ? 'stroke-dasharray="4,3"' : ''}/>`;
+    svg += `<text x="${x}" y="${H - 12}" text-anchor="middle" font-size="11.5" fill="#64748b">${t}${activeMetric === 'diff_capture' ? ' pp' : '%'}</text>`;
+  });
+
+  rows.forEach((r, i) => {
+    const y = padT + i * rowH + rowH / 2;
+    const xVal = scaleX(r.value);
+    const xLo = scaleX(r.low);
+    const xHi = scaleX(r.high);
+    const col = RULE_COLORS[r.rule] || "#475569";
+    const label = RULE_LABELS[r.rule] || r.rule;
+
+    svg += `<text x="${padL - 12}" y="${y + 4}" text-anchor="end" font-size="12.5" font-weight="${r.rule === 'same_cancer_volume' ? 700 : 500}" fill="#0f172a">${label}</text>`;
+
+    if (activeMetric !== "diff_capture") {
+      svg += `<rect x="${scaleX(0)}" y="${y - 9}" width="${Math.max(1, xVal - scaleX(0))}" height="18" rx="4" fill="${col}" fill-opacity="0.18"/>`;
+    }
+    svg += `<line x1="${xLo}" y1="${y}" x2="${xHi}" y2="${y}" stroke="${col}" stroke-width="2.5"/>`;
+    svg += `<line x1="${xLo}" y1="${y - 5}" x2="${xLo}" y2="${y + 5}" stroke="${col}" stroke-width="2"/>`;
+    svg += `<line x1="${xHi}" y1="${y - 5}" x2="${xHi}" y2="${y + 5}" stroke="${col}" stroke-width="2"/>`;
+    svg += `<circle class="f-dot" data-idx="${i}" cx="${xVal}" cy="${y}" r="5.5" fill="${col}" stroke="#fff" stroke-width="1.5" style="cursor:pointer"/>`;
+    const suffix = activeMetric === "diff_capture" ? " pp" : "%";
+    const sign = activeMetric === "diff_capture" && r.value > 0 ? "+" : "";
+    svg += `<text x="${W - padR + 10}" y="${y + 4}" font-size="12.5" font-weight="700" fill="${col}">${sign}${r.value.toFixed(1)}${suffix}</text>`;
+  });
+  svg += `</svg>`;
+  const box = document.getElementById("forestChart");
+  box.innerHTML = svg;
+
+  box.querySelectorAll(".f-dot").forEach(el => {
+    const r = rows[+el.dataset.idx];
+    el.addEventListener("mousemove", e => {
+      const unit = activeMetric === "diff_capture" ? " pp" : "%";
+      showTip(e, `<strong>${RULE_LABELS[r.rule] || r.rule}</strong><br/>Estimate: <b>${r.value.toFixed(2)}${unit}</b><br/>95% Bootstrap CI: [${r.low.toFixed(2)}, ${r.high.toFixed(2)}]${unit}<br/>Launches: ${r.launches} · Physicians: ${r.physicians.toLocaleString()}`);
+    });
+    el.addEventListener("mouseleave", hideTip);
+  });
+
+  const leader = rows[0];
+  document.getElementById("benchmarkCallout").innerHTML =
+    activeMetric === "diff_capture"
+      ? `<strong>Takeaway:</strong> Negative values indicate fewer early adopters captured than the simple <em>Same-Cancer Prescribing</em> rule. Every composite score, total-volume rule, and the historically trained Ridge-Logistic ML model has a 95% CI strictly below zero.`
+      : `<strong>Takeaway:</strong> Across <strong>${leader.launches} launches</strong> (${leader.physicians.toLocaleString()} U.S. oncologists), <strong>${RULE_LABELS[leader.rule]}</strong> leads at <strong>${leader.value.toFixed(1)}%</strong> (95% CI: ${leader.low.toFixed(1)}%–${leader.high.toFixed(1)}%). Adding Open Payments or multi-dimension composite weights consistently degrades top-5% capture.`;
+}
+
+document.querySelectorAll("#setToggle .seg-btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#setToggle .seg-btn").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  activeSet = b.dataset.val;
+  renderForest();
+}));
+document.querySelectorAll("#metricToggle .seg-btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#metricToggle .seg-btn").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  activeMetric = b.dataset.val;
+  renderForest();
+}));
+
+// ================= TAB 2: LAUNCH EXPLORER =================
+let sortCol = "diff", sortAsc = false;
+let selectedDrug = "palbociclib";
+
+function initLaunchControls() {
+  const eligible = DATA.launches.filter(d => d.status === "eligible");
+  const cancers = ["all", ...Array.from(new Set(eligible.map(d => d.cancer))).sort()];
+  document.getElementById("cancerFilter").innerHTML = cancers.map(c => `<option value="${c}">${c === "all" ? "All 13 Cancer Types" : c.charAt(0).toUpperCase() + c.slice(1)}</option>`).join("");
+
+  const rules = Object.keys(RULE_LABELS);
+  const opts = rules.map(r => `<option value="${r}">${RULE_LABELS[r]}</option>`).join("");
+  document.getElementById("ruleY").innerHTML = opts;
+  document.getElementById("ruleX").innerHTML = opts;
+  document.getElementById("ruleY").value = "same_cancer_volume";
+  document.getElementById("ruleX").value = "framework";
+
+  ["cancerFilter", "ruleY", "ruleX", "launchMetric"].forEach(id => document.getElementById(id).addEventListener("change", renderLaunchExplorer));
+  document.getElementById("drugSearch").addEventListener("input", renderLaunchExplorer);
+
+  document.querySelectorAll("#launchTable th[data-sort]").forEach(th => {
+    th.addEventListener("click", () => {
+      const col = th.dataset.sort;
+      if (sortCol === col) sortAsc = !sortAsc; else { sortCol = col; sortAsc = false; }
+      renderLaunchExplorer();
+    });
+  });
+
+  document.getElementById("exportCsvBtn").addEventListener("click", () => {
+    const rows = getFilteredLaunches();
+    const header = ["drug", "approval_year", "cancer", "physicians", "adopters", "ruleY_value", "ruleX_value", "diff"];
+    const csv = [header.join(","), ...rows.map(r => [r.drug, r.approval_year, r.cancer, r.physicians, r.adopters, r.valY.toFixed(4), r.valX.toFixed(4), r.diff.toFixed(4)].join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "paper02_oncology_launches_filtered.csv";
+    a.click();
+  });
+}
+
+function getFilteredLaunches() {
+  const cancer = document.getElementById("cancerFilter").value;
+  const rY = document.getElementById("ruleY").value;
+  const rX = document.getElementById("ruleX").value;
+  const metric = document.getElementById("launchMetric").value;
+  const q = document.getElementById("drugSearch").value.trim().toLowerCase();
+
+  const perfMap = {};
+  DATA.performance.forEach(p => { (perfMap[p.drug] ||= {})[p.rule] = p; });
+
+  return DATA.launches
+    .filter(d => d.status === "eligible")
+    .filter(d => cancer === "all" || d.cancer === cancer)
+    .filter(d => !q || d.drug.toLowerCase().includes(q) || d.cancer.toLowerCase().includes(q))
+    .map(d => {
+      const mY = perfMap[d.drug]?.[rY];
+      const mX = perfMap[d.drug]?.[rX];
+      if (!mY || !mX) return null;
+      const valY = mY[metric], valX = mX[metric];
+      return { ...d, valY, valX, diff: valY - valX, allRules: perfMap[d.drug] };
+    })
+    .filter(Boolean);
+}
+
+function renderLaunchExplorer() {
+  const rY = document.getElementById("ruleY").value;
+  const rX = document.getElementById("ruleX").value;
+  const metric = document.getElementById("launchMetric").value;
+  const isAuc = metric === "auc";
+  const fmt = v => isAuc ? v.toFixed(3) : v.toFixed(1) + "%";
+
+  document.getElementById("thRuleY").textContent = RULE_LABELS[rY].split("(")[0].trim();
+  document.getElementById("thRuleX").textContent = RULE_LABELS[rX].split("(")[0].trim();
+
+  let rows = getFilteredLaunches();
+  rows.sort((a, b) => {
+    const va = a[sortCol], vb = b[sortCol];
+    if (typeof va === "string") return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+    return sortAsc ? va - vb : vb - va;
+  });
+
+  if (rows.length && !rows.some(r => r.drug === selectedDrug)) selectedDrug = rows[0].drug;
+
+  // Scatter plot
+  const W = 540, H = 370, pL = 56, pR = 24, pT = 22, pB = 48;
+  const allVals = rows.flatMap(r => [r.valX, r.valY]);
+  const lo = isAuc ? Math.max(0.4, Math.min(...allVals, 0.5) - 0.04) : 0;
+  const hi = isAuc ? Math.min(1.0, Math.max(...allVals, 0.9) + 0.03) : Math.max(10, Math.ceil(Math.max(...allVals, 10) * 1.08));
+  const sx = v => pL + ((v - lo) / (hi - lo)) * (W - pL - pR);
+  const sy = v => H - pB - ((v - lo) / (hi - lo)) * (H - pT - pB);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+  // Shaded upper-left triangle (Rule Y wins)
+  svg += `<polygon points="${sx(lo)},${sy(lo)} ${sx(lo)},${sy(hi)} ${sx(hi)},${sy(hi)}" fill="#0f766e" fill-opacity="0.06"/>`;
+  svg += `<line x1="${sx(lo)}" y1="${sy(lo)}" x2="${sx(hi)}" y2="${sy(hi)}" stroke="#94a3b8" stroke-dasharray="5,4" stroke-width="1.5"/>`;
+  svg += `<line x1="${pL}" y1="${H - pB}" x2="${W - pR}" y2="${H - pB}" stroke="#cbd5e1"/>`;
+  svg += `<line x1="${pL}" y1="${pT}" x2="${pL}" y2="${H - pB}" stroke="#cbd5e1"/>`;
+
+  for (let i = 0; i <= 4; i++) {
+    const v = lo + (hi - lo) * (i / 4);
+    const lbl = isAuc ? v.toFixed(2) : Math.round(v) + "%";
+    svg += `<text x="${sx(v)}" y="${H - pB + 18}" text-anchor="middle" font-size="11" fill="#64748b">${lbl}</text>`;
+    svg += `<text x="${pL - 8}" y="${sy(v) + 4}" text-anchor="end" font-size="11" fill="#64748b">${lbl}</text>`;
+  }
+  svg += `<text x="${(pL + W - pR)/2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">${RULE_LABELS[rX]}</text>`;
+  svg += `<text x="15" y="${(pT + H - pB)/2}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155" transform="rotate(-90 15 ${(pT + H - pB)/2})">${RULE_LABELS[rY]}</text>`;
+
+  rows.forEach((r, idx) => {
+    const cx = sx(r.valX), cy = sy(r.valY);
+    const win = r.diff > 0;
+    const isSel = r.drug === selectedDrug;
+    svg += `<circle class="s-dot" data-drug="${r.drug}" cx="${cx}" cy="${cy}" r="${isSel ? 7.5 : 5.5}" fill="${win ? '#0f766e' : '#be123c'}" fill-opacity="${isSel ? 1 : 0.82}" stroke="${isSel ? '#0f172a' : '#fff'}" stroke-width="${isSel ? 2.2 : 1.2}" style="cursor:pointer"/>`;
+  });
+  svg += `</svg>`;
+  const sBox = document.getElementById("scatterChart");
+  sBox.innerHTML = svg;
+
+  const wins = rows.filter(r => r.diff > 0).length;
+  const ties = rows.filter(r => Math.abs(r.diff) < 1e-9).length;
+  document.getElementById("scatterSummary").innerHTML =
+    `<strong>Head-to-Head Record:</strong> <em>${RULE_LABELS[rY]}</em> beats <em>${RULE_LABELS[rX]}</em> on <strong>${wins} of ${rows.length}</strong> filtered launches${ties ? ` (${ties} tie)` : ''}. Click any point or table row to inspect drug details.`;
+
+  sBox.querySelectorAll(".s-dot").forEach(dot => {
+    const r = rows.find(x => x.drug === dot.dataset.drug);
+    dot.addEventListener("mousemove", e => showTip(e, `<strong>${r.drug}</strong> (${r.approval_year}, ${r.cancer})<br/>${RULE_LABELS[rY].split("(")[0]}: <b>${fmt(r.valY)}</b><br/>${RULE_LABELS[rX].split("(")[0]}: <b>${fmt(r.valX)}</b><br/>Diff: <b>${r.diff >= 0 ? '+' : ''}${isAuc ? r.diff.toFixed(3) : r.diff.toFixed(1) + ' pp'}</b>`));
+    dot.addEventListener("mouseleave", hideTip);
+    dot.addEventListener("click", () => { selectedDrug = r.drug; renderLaunchExplorer(); });
+  });
+
+  // Table
+  document.querySelector("#launchTable tbody").innerHTML = rows.map(r => `
+    <tr class="${r.drug === selectedDrug ? 'selected' : ''}" data-drug="${r.drug}" style="cursor:pointer">
+      <td><strong>${r.drug}</strong></td>
+      <td class="num">${r.approval_year}</td>
+      <td><span class="tag tag-slate">${r.cancer}</span></td>
+      <td class="num">${r.adopters.toLocaleString()}</td>
+      <td class="num"><strong>${fmt(r.valY)}</strong></td>
+      <td class="num">${fmt(r.valX)}</td>
+      <td class="num" style="color:${r.diff >= 0 ? '#0f766e' : '#be123c'}; font-weight:700">${r.diff >= 0 ? '+' : ''}${isAuc ? r.diff.toFixed(3) : r.diff.toFixed(1) + ' pp'}</td>
+    </tr>
+  `).join("");
+
+  document.querySelectorAll("#launchTable tbody tr").forEach(tr => {
+    tr.addEventListener("click", () => { selectedDrug = tr.dataset.drug; renderLaunchExplorer(); });
+  });
+
+  // Detail Card
+  const sel = rows.find(r => r.drug === selectedDrug);
+  const dc = document.getElementById("drugDetailCard");
+  if (!sel) {
+    dc.innerHTML = "<p class='desc'>No launches match the current filter.</p>";
+  } else {
+    const ruleRows = Object.entries(sel.allRules).sort((a, b) => b[1].capture - a[1].capture);
+    dc.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 style="margin:0; text-transform:capitalize;">${sel.drug}</h2>
+        <span class="tag tag-teal">${sel.cancer} · ${sel.approval_year}</span>
+      </div>
+      <div style="font-size:13px; color:#475569; margin-bottom:12px;">
+        Eligible U.S. Oncologists: <strong>${sel.physicians.toLocaleString()}</strong> ·
+        Prior Same-Cancer Prescribers: <strong>${sel.same_cancer_users.toLocaleString()}</strong> ·
+        Early Adopters: <strong>${sel.adopters.toLocaleString()}</strong>
+      </div>
+      <table style="font-size:12.5px;">
+        <thead><tr><th>Ranking Rule</th><th class="num">Top-5% Cap</th><th class="num">AUC</th><th class="num">PR-AUC</th></tr></thead>
+        <tbody>
+          ${ruleRows.map(([k, v]) => `
+            <tr>
+              <td style="font-weight:${k === 'same_cancer_volume' ? 700 : 500}; color:${k === 'same_cancer_volume' ? '#0f766e' : '#0f172a'}">${(RULE_LABELS[k] || k).split('(')[0]}</td>
+              <td class="num"><strong>${v.capture.toFixed(1)}%</strong></td>
+              <td class="num">${v.auc.toFixed(3)}</td>
+              <td class="num">${v.average_precision.toFixed(1)}%</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+  }
+}
+
+// ================= TAB 3: OUTREACH CAPACITY SIMULATOR =================
+let activeListShare = 5;
+
+function renderSimulator() {
+  const pool = Math.max(100, +document.getElementById("simPool").value || 15480);
+  const adopters = Math.max(10, +document.getElementById("simAdopters").value || 250);
+  const reached = Math.round(pool * (activeListShare / 100));
+
+  const rules = ["same_cancer_volume", "framework", "total_volume"];
+  const W = 560, H = 340, pL = 54, pR = 26, pT = 22, pB = 46;
+  const sx = x => pL + (x / 20) * (W - pL - pR);
+  const sy = y => H - pB - (y / 70) * (H - pT - pB);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+  [0, 10, 20, 30, 40, 50, 60, 70].forEach(y => {
+    svg += `<line x1="${pL}" y1="${sy(y)}" x2="${W - pR}" y2="${sy(y)}" stroke="#e2e8f0"/>`;
+    svg += `<text x="${pL - 8}" y="${sy(y) + 4}" text-anchor="end" font-size="11" fill="#64748b">${y}%</text>`;
+  });
+  [1, 2, 5, 10, 20].forEach(x => {
+    svg += `<line x1="${sx(x)}" y1="${pT}" x2="${sx(x)}" y2="${H - pB}" stroke="${x === activeListShare ? '#0f766e' : '#f1f5f9'}" stroke-width="${x === activeListShare ? 1.8 : 1}" ${x === activeListShare ? 'stroke-dasharray="4,3"' : ''}/>`;
+    svg += `<text x="${sx(x)}" y="${H - pB + 18}" text-anchor="middle" font-size="11.5" font-weight="${x === activeListShare ? 700 : 400}" fill="${x === activeListShare ? '#0f766e' : '#64748b'}">${x}%</text>`;
+  });
+  // Random diagonal
+  svg += `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(20)}" y2="${sy(20)}" stroke="#94a3b8" stroke-dasharray="4,4" stroke-width="1.5"/>`;
+  svg += `<text x="${sx(17.5)}" y="${sy(14)}" font-size="11" fill="#64748b">Random (1×)</text>`;
+
+  rules.forEach(rule => {
+    const pts = DATA.list_size.filter(d => d.rule === rule).sort((a, b) => a.list_share - b.list_share);
+    const col = RULE_COLORS[rule];
+    // Shaded CI band
+    const upper = pts.map(p => `${sx(p.list_share)},${sy(p.high)}`).join(" ");
+    const lower = [...pts].reverse().map(p => `${sx(p.list_share)},${sy(p.low)}`).join(" ");
+    svg += `<polygon points="${upper} ${lower}" fill="${col}" fill-opacity="0.13"/>`;
+    // Line
+    const path = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${sx(p.list_share)},${sy(p.capture)}`).join(" ");
+    svg += `<path d="${path}" fill="none" stroke="${col}" stroke-width="2.6"/>`;
+    pts.forEach(p => {
+      svg += `<circle class="ls-dot" data-rule="${rule}" data-share="${p.list_share}" cx="${sx(p.list_share)}" cy="${sy(p.capture)}" r="${p.list_share === activeListShare ? 6 : 4}" fill="${col}" stroke="#fff" stroke-width="1.5" style="cursor:pointer"/>`;
+    });
+  });
+
+  svg += `<text x="${(pL + W - pR)/2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Share of U.S. Oncologists Reached (%)</text>`;
+  svg += `<text x="15" y="${(pT + H - pB)/2}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155" transform="rotate(-90 15 ${(pT + H - pB)/2})">Early Adopters Captured (%)</text>`;
+  svg += `</svg>`;
+
+  const box = document.getElementById("listSizeChart");
+  box.innerHTML = svg;
+  box.querySelectorAll(".ls-dot").forEach(el => {
+    const p = DATA.list_size.find(d => d.rule === el.dataset.rule && d.list_share === +el.dataset.share);
+    el.addEventListener("mousemove", e => showTip(e, `<strong>${RULE_LABELS[p.rule]}</strong><br/>Top ${p.list_share}% list → <b>${p.capture.toFixed(1)}%</b> capture (95% CI: ${p.low.toFixed(1)}%–${p.high.toFixed(1)}%)<br/>Lift vs. Random: <b>${p.times_random.toFixed(1)}×</b><br/>Launches above random: ${p.launches_above_random}/29`));
+    el.addEventListener("mouseleave", hideTip);
+  });
+
+  // Breakdown cards
+  const atShare = rules.map(r => DATA.list_size.find(d => d.rule === r && d.list_share === activeListShare));
+  const randReached = Math.round(adopters * (activeListShare / 100));
+  document.getElementById("simBreakdown").innerHTML = `
+    <div class="card" style="background:#f8fafc; margin-bottom:0;">
+      <h2 style="font-size:16px;">Projected Reach at Top ${activeListShare}% (${reached.toLocaleString()} Oncologists)</h2>
+      <p class="desc" style="margin-bottom:12px;">Assuming <strong>${adopters.toLocaleString()}</strong> total early adopters in a pool of ${pool.toLocaleString()} oncologists:</p>
+      ${atShare.map(p => {
+        const est = Math.round(adopters * p.capture / 100);
+        const loN = Math.round(adopters * p.low / 100);
+        const hiN = Math.round(adopters * p.high / 100);
+        return `
+          <div style="padding:10px 12px; background:#fff; border:1px solid #e2e8f0; border-left:4px solid ${RULE_COLORS[p.rule]}; border-radius:8px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:13.5px;">${RULE_LABELS[p.rule]}</strong>
+              <span class="tag" style="background:${RULE_COLORS[p.rule]}20; color:${RULE_COLORS[p.rule]};">${p.times_random.toFixed(1)}× random</span>
+            </div>
+            <div class="num" style="font-size:20px; font-weight:800; margin:4px 0 2px;">${est} adopters <span style="font-size:13px; font-weight:600; color:#475569;">(${p.capture.toFixed(1)}%)</span></div>
+            <div style="font-size:12px; color:#64748b;">95% CI: ${loN}–${hiN} adopters (${p.low.toFixed(1)}%–${p.high.toFixed(1)}%) · Above random in ${p.launches_above_random}/29 launches</div>
+          </div>
+        `;
+      }).join("")}
+      <div style="font-size:12.5px; color:#64748b; padding:4px 2px;">Random outreach baseline: <strong>${randReached} adopters (${activeListShare}.0%)</strong>.</div>
+    </div>
+  `;
+}
+
+document.querySelectorAll("#listShareToggle .seg-btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#listShareToggle .seg-btn").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  activeListShare = +b.dataset.val;
+  renderSimulator();
+}));
+document.getElementById("simPool").addEventListener("input", renderSimulator);
+document.getElementById("simAdopters").addEventListener("input", renderSimulator);
+
+// ================= TAB 4: DIAGNOSTICS & FDA LEDGER =================
+function initDiagnostics() {
+  const wvDrugs = Array.from(new Set(DATA.within_volume.map(d => d.drug)));
+  document.getElementById("wvDrugSelect").innerHTML = wvDrugs.map(d => `<option value="${d}">${d.charAt(0).toUpperCase() + d.slice(1)}</option>`).join("");
+  document.getElementById("wvDrugSelect").addEventListener("change", renderWithinVolume);
+  renderWithinVolume();
+  renderFdaTable("all");
+  document.querySelectorAll("#statusToggle .seg-btn").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("#statusToggle .seg-btn").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    renderFdaTable(b.dataset.val);
+  }));
+}
+
+function renderWithinVolume() {
+  const drug = document.getElementById("wvDrugSelect").value;
+  const sub = DATA.within_volume.filter(d => d.drug === drug);
+  const rules = Array.from(new Set(sub.map(d => d.rule))).slice(0, 4);
+  const W = 760, H = 290, pL = 54, pR = 200, pT = 20, pB = 42;
+  const sx = q => pL + ((q - 1) / 4) * (W - pL - pR);
+  const sy = v => H - pB - ((v - 0.35) / 0.45) * (H - pT - pB);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+  [0.4, 0.5, 0.6, 0.7, 0.8].forEach(v => {
+    svg += `<line x1="${pL}" y1="${sy(v)}" x2="${W - pR}" y2="${sy(v)}" stroke="${v === 0.5 ? '#64748b' : '#e2e8f0'}" ${v === 0.5 ? 'stroke-dasharray="4,3"' : ''}/>`;
+    svg += `<text x="${pL - 8}" y="${sy(v) + 4}" text-anchor="end" font-size="11" fill="#64748b">${v.toFixed(2)}</text>`;
+  });
+  [1, 2, 3, 4, 5].forEach(q => {
+    svg += `<text x="${sx(q)}" y="${H - pB + 18}" text-anchor="middle" font-size="11.5" fill="#475569">Volume Q${q}</text>`;
+  });
+  rules.forEach((rule, idx) => {
+    const pts = sub.filter(d => d.rule === rule && d.auc != null).sort((a, b) => a.volume_fifth - b.volume_fifth);
+    const col = RULE_COLORS[rule] || ["#0f766e", "#1d4ed8", "#b45309", "#be123c"][idx % 4];
+    const path = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${sx(p.volume_fifth)},${sy(p.auc)}`).join(" ");
+    svg += `<path d="${path}" fill="none" stroke="${col}" stroke-width="2.4"/>`;
+    pts.forEach(p => {
+      svg += `<circle cx="${sx(p.volume_fifth)}" cy="${sy(p.auc)}" r="4.5" fill="${col}" stroke="#fff" stroke-width="1.2"/>`;
+    });
+    svg += `<rect x="${W - pR + 18}" y="${pT + 10 + idx * 24}" width="12" height="12" rx="3" fill="${col}"/>`;
+    svg += `<text x="${W - pR + 36}" y="${pT + 20 + idx * 24}" font-size="12" fill="#334155">${(RULE_LABELS[rule] || rule).split('(')[0]}</text>`;
+  });
+  svg += `</svg>`;
+  document.getElementById("wvChart").innerHTML = svg;
+}
+
+function renderFdaTable(status) {
+  const rows = DATA.launches.filter(d => status === "all" || d.status === status);
+  const tagCls = s => s === "eligible" ? "tag-teal" : (s === "too few adopters" ? "tag-amber" : "tag-slate");
+  document.querySelector("#fdaTable tbody").innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>${r.drug}</strong></td>
+      <td class="num">${r.approval_year}</td>
+      <td>${r.cancer}</td>
+      <td class="num">${r.physicians.toLocaleString()}</td>
+      <td class="num">${r.same_cancer_users.toLocaleString()}</td>
+      <td class="num">${r.adopters.toLocaleString()}</td>
+      <td><span class="tag ${tagCls(r.status)}">${r.status}</span></td>
+    </tr>
+  `).join("");
+}
+
+// Copy BibTeX
+document.getElementById("copyBibBtn").addEventListener("click", () => {
+  navigator.clipboard.writeText(document.getElementById("bibtexBlock").textContent).then(() => {
+    const btn = document.getElementById("copyBibBtn");
+    btn.textContent = "Copied!";
+    setTimeout(() => btn.textContent = "Copy BibTeX", 1800);
+  });
+});
+
+// Boot
+renderKPIs();
+renderForest();
+initLaunchControls();
+renderLaunchExplorer();
+renderSimulator();
+initDiagnostics();
+</script>
+</body>
+</html>
