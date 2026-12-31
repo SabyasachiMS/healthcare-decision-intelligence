@@ -1,0 +1,40 @@
+{
+  "sympy_version": "1.14.0",
+  "propositions": [
+    {
+      "proposition": "P1_discrete_time_hazard_factorization",
+      "verified": true,
+      "p_adopt_t3_minus_bernoulli": "0",
+      "probability_partition_sum": "1",
+      "logistic_grad": "(y + (y - 1)*exp(eta))/(exp(eta) + 1)",
+      "logistic_hess": "-y*exp(-eta)/(1 + exp(-eta)) + y*exp(-2*eta)/(1 + exp(-eta))**2 + (1 - y)*exp(-eta)/((1 - 1/(1 + exp(-eta)))*(1 + exp(-eta))**2) - 2*(1 - y)*exp(-2*eta)/((1 - 1/(1 + exp(-eta)))*(1 + exp(-eta))**3) - (1 - y)*exp(-2*eta)/((1 - 1/(1 + exp(-eta)))**2*(1 + exp(-eta))**4)"
+    },
+    {
+      "proposition": "P2_zero_inflated_iqr_collapse",
+      "verified": true,
+      "standard_upper_bound_when_pi0_ge_075": "0",
+      "positive_support_iqr": "log(3)/lam",
+      "positive_support_upper_bound": "log((4*3**k)**(1/lam))",
+      "positive_tail_exceedance_formula": "1/(4*3**k)",
+      "positive_tail_exceedance_rates": {
+        "k=3/2": 0.048112522432468816,
+        "k=3": 0.009259259259259259,
+        "k=5": 0.00102880658436214
+      }
+    },
+    {
+      "proposition": "P3_pdp_vs_ale_nested_lookbacks",
+      "verified": true,
+      "pdp_contrast": "b1*x_hi - b1*x_lo + b13*mu*x_hi - b13*mu*x_lo",
+      "ale_contrast": "b13*x_hi**2/6 - b13*x_lo**2/6 + x_hi*(3*b1 + 2*b13*mu)/3 - x_lo*(3*b1 + 2*b13*mu)/3",
+      "pdp_minus_ale_bias": "b13*(2*mu*x_hi - 2*mu*x_lo - x_hi**2 + x_lo**2)/6",
+      "sign_reversal_condition": "Occurs when b13 != 0 and (x_hi + x_lo)/2 != mu (skewed lookbacks)"
+    },
+    {
+      "proposition": "P4_cosine_lookalike_centroid_and_scale_invariance",
+      "verified": true,
+      "mean_cosine_minus_centroid_dot": "0",
+      "positive_scale_invariance_diff": "0"
+    }
+  ]
+}

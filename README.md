@@ -1,7 +1,8 @@
 # Healthcare Decision Intelligence (`hdi`)
 
 [![CI](https://github.com/SabyasachiMS/healthcare-decision-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/SabyasachiMS/healthcare-decision-intelligence/actions/workflows/ci.yml)
-[![v0.6.0 Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25803261.svg)](https://doi.org/10.5281/zenodo.25803261)
+[![v0.7.0 Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25849325.svg)](https://doi.org/10.5281/zenodo.25849325)
+[![Diffusion White Paper DOI](https://img.shields.io/badge/Diffusion%20White%20Paper-10.5281%2Fzenodo.25849333-8E44AD.svg)](https://doi.org/10.5281/zenodo.25849333)
 [![Ranking White Paper DOI](https://img.shields.io/badge/Ranking%20White%20Paper-10.5281%2Fzenodo.25803269-5B2C6F.svg)](https://doi.org/10.5281/zenodo.25803269)
 [![Adoption White Paper DOI](https://img.shields.io/badge/Adoption%20White%20Paper-10.5281%2Fzenodo.25780251-1F4E79.svg)](https://doi.org/10.5281/zenodo.25780251)
 [![Surveillance White Paper DOI](https://img.shields.io/badge/Surveillance%20White%20Paper-10.5281%2Fzenodo.25776035-0E6251.svg)](https://doi.org/10.5281/zenodo.25776035)
@@ -26,6 +27,7 @@ All datasets, benchmarks, and simulations in this repository use **generalized s
 | **Module 03: Suppressed Geographic Surveillance & Sharp Disclosure Bounds** | `hdi.surveillance` | Exact discrete identified sets & closed-form sharp disclosure bounds under joint $(S_s, M_s)$ conservation and cap $U = 10$ (assumption-minimal Frame C + unknown-RUCA propagation + conditional Frames A/B), Left-Censored NB/ZINB GLMs with exact gradients, saddlepoint-tilted capped raking & exact binary-tree 2D-FFT bivariate generating-function posterior (2D-DP), Bayesian Local-FDR screening, and unified master primary-and-complementary cross-file suppression. | **Released (`v0.3.0`)** |
 | **Module 04: Oncology Early-Adopter Benchmark Suite** | `hdi.adoption` | Reproducible 34-launch empirical benchmark (Medicare Part D 2013–2024, Open Payments 2014–2022, FDA CDER 2015–2023) comparing simple same-cancer prescribing counts (`35.0%` top-5% capture across 29 unselected Stage 2 launches, ~7× chance, winning 24/29 launches) against a three-dimension EAP composite score (`22.2%`), total volume (`13.7%`), and historically trained ridge-logistic regression (`31.8%`), with two-way physician+launch cluster bootstrap inference. | **Released (`v0.5.0`)** |
 | **Module 05: Robust Physician Ranking Under Differential Data Capture** | `hdi.ranking` | Pooled gamma–Poisson empirical-Bayes shrinkage (MoM & MLE), nonparametric EM discrete-prior ranking, and minimax-regret partial capture-gap correction (`85%` synthetic / `80%` Medicare-shaped focal fractions) protecting top-k provider rankings against biased audit overstatement. | **Released (`v0.6.0`)** |
+| **Module 06: Longitudinal Clinician-Adoption Forecasting & Temporal Validation** | `hdi.diffusion` | Discrete-time longitudinal clinician-adoption simulation with isolated outcome vs. reporting-lag RNG streams, dual DGPs (logistic hazard & nonlinear threshold/interaction), 3-regime prevalence-drift vs. genuine look-ahead leakage diagnostics (`30` seeds, including rising-prevalence sign flip and post-Q7 policy/concept-shift leakage), zero-aware positive-support IQR preprocessing, cosine lookalike scoring, PDP vs. ALE contrast auditing, per-quarter capacity-constrained decision curves, and SymPy verification certificates. | **Released (`v0.7.0`)** |
 
 ---
 
@@ -39,6 +41,48 @@ cd healthcare-decision-intelligence
 pip install -e ".[dev]"
 pytest -v
 ```
+
+---
+
+## Module 06 Quickstart (`hdi.diffusion` — `v0.7.0`)
+
+```python
+from hdi.diffusion import (
+    FEATURE_COLS,
+    CosineLookalikeScorer,
+    ZeroAwarePreprocessor,
+    generate_adoption_panel,
+    run_all_verifications,
+)
+
+# 1. Generate longitudinal clinician-adoption panel with isolated reporting-lag RNG
+panel = generate_adoption_panel(
+    n_clinicians_per_stratum=400,
+    n_quarters=10,
+    lag_months=1,
+    dgp_mode="nonlinear",
+    simulate_incomplete_feed=True,
+    seed=42,
+)
+high = panel[panel["stratum"] == "High"]
+X_tr = high[high["quarter"] <= 7][FEATURE_COLS].to_numpy()
+y_tr = high[high["quarter"] <= 7]["adopted"].to_numpy()
+X_te = high[high["quarter"] >= 8][FEATURE_COLS].to_numpy()
+
+# 2. Zero-aware positive-support IQR winsorization + scale-invariant cosine lookalike scoring
+prep = ZeroAwarePreprocessor(outlier_mode="positive_iqr", iqr_k=5.0, scaler="zscore").fit(X_tr)
+scorer = CosineLookalikeScorer(mode="mean").fit(prep.transform(X_tr), y_tr)
+scores = scorer.decision_function(prep.transform(X_te))
+print(f"Scored {len(scores)} clinician-quarters | mean cosine score={scores.mean():.4f}")
+
+# 3. Verify all 4 algebraic propositions symbolically via SymPy
+certs = run_all_verifications()
+print("SymPy propositions verified:", sum(p["verified"] for p in certs["propositions"]), "/ 4")
+```
+
+### Visual Overview (`hdi.diffusion` — `v0.7.0`)
+
+![Prevalence Drift vs Genuine Look-Ahead Leakage Across 3 Regimes](docs/figures/diffusion/fig2_prevalence_vs_leakage.png)
 
 ---
 

@@ -1,0 +1,23 @@
+{
+  "results/environment.json": "413227b8c19ddf9c87d4b2c9eaf53018fed7f7a66906c123ffe78f691e1592f1",
+  "results/exp1_dual_dgp_raw.csv": "0b808bb7f6c51ca6d4fd0fb706ef557c51143992cbb4f803966d5b17bcf2bbe6",
+  "results/exp1_dual_dgp_summary.csv": "b59dacffac78c461dbca5384374fd7e6c0042f6c73e464dd8d8f0c5f57ab9e55",
+  "results/exp2_prevalence_vs_leakage_raw.csv": "ccb6e0ce68b474c37de61f69c5b340a39aaac98e6a3e23f76a6159d21f854aa0",
+  "results/exp2_prevalence_vs_leakage_summary.csv": "252083db4e2298818b6cc54c95712a02451111f5032169aec908dfbb31d3ce0d",
+  "results/exp3a_zero_aware_iqr_raw.csv": "40aeb4563582949e40dbdf8f6cf36791ec418a9b89f17a0229f3367e73018c26",
+  "results/exp3a_zero_aware_iqr_summary.csv": "c3703b21f12ebd4f72349395a34ca3e108f5bf508567ca2f488cdb11c4fb371e",
+  "results/exp3b_reporting_lag_raw.csv": "5ac0ae3326f79ce688a5e3077ff95f9971f726d337c757792aacab9ddbdbf3aa",
+  "results/exp3b_reporting_lag_summary.csv": "ca3c92b8354462b8432c2fcce2f8b2bc8d19be5b8be5832e693f53a7912cbf3c",
+  "results/exp4_scarce_adopter_raw.csv": "516f7a44768b59d1cb5b4a1ffd39b94f7f98c73543e838f127d77766a679e30b",
+  "results/exp4_scarce_adopter_summary.csv": "d5d1d63b79c70fcf423c1039f4b1b679be010bd7d1e60febc4c8e3e3261abeba",
+  "results/exp5a_pdp_vs_ale_raw.csv": "9199469cb7f50ae01c1ed6ab9516a5c9047ba4f32a3f11ffc202985ab9b6fdab",
+  "results/exp5a_pdp_vs_ale_summary.csv": "a1dda856455cd6d79d3bc52578a346c98f962e3c29db6ff63448f8a86350179f",
+  "results/exp5b_decision_curve_raw.csv": "87391f900bcae43a734d2a7bfd84358d52502964a415ab96d5e6df823b813962",
+  "results/exp5b_decision_curve_summary.csv": "355a8572b83d6287c0ada20e87d8d61e9359603275f3ba1b73e8803faaa4dc5a",
+  "results/sympy_verification_certificates.json": "d36d1bf7a94f97fca37e7cddc5715db1c75a70014eaddd97aa466d64d9813ab8",
+  "figures/fig1_dual_dgp_benchmark.png": "f1e28762929e134569a62c1a4f75a6ab37e1cb588bf893a7c7c51f169364f201",
+  "figures/fig2_prevalence_vs_leakage.png": "0c6389444f9e8d87c0228adbf2d587a3980cdbc5d1af2ec4c0fc98aab4285b00",
+  "figures/fig3_iqr_and_incomplete_lag.png": "48cd390b0694fdcabddb0f4a1e5697bfb9a93ff2f40ec862ab9abde00cc312c2",
+  "figures/fig4_scarce_adopter_60seeds.png": "df8d2ed0862bc2e80c97471f3e497a05c8a81e0418fa7b39d8b7f352a93873cf",
+  "figures/fig5_pdp_ale_and_decision_curve.png": "001c4db554c3982bc5c6888c0bc7513e994fd4a52d660068b7c407d539b91f7c"
+}

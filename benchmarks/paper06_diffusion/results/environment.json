@@ -1,0 +1,10 @@
+{
+  "python": "3.12.16",
+  "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+  "numpy": "2.6.0",
+  "scipy": "1.18.1",
+  "pandas": "3.1.2",
+  "scikit_learn": "1.10.0",
+  "sympy": "1.14.0",
+  "matplotlib": "3.11.2"
+}

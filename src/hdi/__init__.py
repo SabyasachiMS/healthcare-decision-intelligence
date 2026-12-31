@@ -11,9 +11,18 @@ License: MIT
 
 from __future__ import annotations
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 __author__ = "Sabyasachi Das Choudhury"
 
-from . import adoption, mmm, ranking, surveillance, targeting
+from . import adoption, diffusion, mmm, ranking, surveillance, targeting
 
-__all__ = ["mmm", "targeting", "surveillance", "adoption", "ranking", "__version__", "__author__"]
+__all__ = [
+    "mmm",
+    "targeting",
+    "surveillance",
+    "adoption",
+    "ranking",
+    "diffusion",
+    "__version__",
+    "__author__",
+]
