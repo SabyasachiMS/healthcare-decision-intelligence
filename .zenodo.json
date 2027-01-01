@@ -1,5 +1,6 @@
 {
   "title": "Healthcare Decision Intelligence (HDI): Adaptive Bayesian MMM (hdi.mmm), Cold-Start Oncology Targeting (hdi.targeting), Suppressed Geographic Surveillance (hdi.surveillance), 34-Launch Oncology Early-Adopter Benchmark (hdi.adoption), Robust Physician Ranking (hdi.ranking), and Longitudinal Clinician-Adoption Forecasting & Temporal Validation (hdi.diffusion)",
+  "version": "0.7.0",
   "description": "Open-source modular Python analytical framework for high-stakes healthcare and oncology decision intelligence. Version 0.7.0 adds Module 06 (hdi.diffusion): discrete-time longitudinal clinician-adoption simulation with isolated outcome vs. reporting-lag RNG streams, dual data-generating processes (logistic hazard and nonlinear threshold/interaction), prevalence-drift vs. genuine look-ahead leakage diagnostics (30-seed 3-regime benchmark separating declining-prevalence, rising-prevalence sign-flip, and post-Q7 policy/concept-shift leakage), zero-aware positive-support IQR preprocessing, cosine lookalike scoring, PDP vs. ALE contrast auditing, per-quarter capacity-constrained decision-curve evaluation, and SymPy verification certificates—alongside Modules 01–05 (hdi.mmm, hdi.targeting, hdi.surveillance, hdi.adoption, hdi.ranking).",
   "upload_type": "software",
   "license": "MIT",
@@ -27,5 +28,12 @@
     "marketing mix modeling",
     "Bayesian power prior"
   ],
-  "access_right": "open"
+  "access_right": "open",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/SabyasachiMS/healthcare-decision-intelligence",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    }
+  ]
 }
