@@ -4,6 +4,13 @@ message: "If you use this software or benchmark suite in your research or commer
 type: software
 version: "0.7.0"
 doi: "10.5281/zenodo.25849325"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25704446"
+    description: "Zenodo concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.25849325"
+    description: "Zenodo version DOI (v0.7.0)"
 date-released: "2026-12-31"
 license: MIT
 repository-code: "https://github.com/SabyasachiMS/healthcare-decision-intelligence"
