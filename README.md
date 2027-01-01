@@ -15,6 +15,15 @@
 
 **Healthcare Decision Intelligence (`hdi`)** is an open-source, modular Python analytical framework for high-stakes statistical modeling, uncertainty-aware resource allocation, cold-start prescriber targeting, partial-identification bounds, and measurement-error calibration in healthcare and specialty pharmaceutical commercial analytics.
 
+**[Explore the Live Oncology Early-Adopter Benchmark →](https://sabyasachims.github.io/healthcare-decision-intelligence/)**
+
+```bash
+git clone https://github.com/SabyasachiMS/healthcare-decision-intelligence
+cd healthcare-decision-intelligence && pip install -e ".[dev]"
+python -c "import hdi; print(hdi.__file__)"
+```
+
+
 All datasets, benchmarks, and simulations in this repository use **generalized synthetic promotional ecosystems** and **publicly available, pseudonymized U.S. federal CMS Medicare Part D and Open Payments files**. Zero proprietary, client-level, employer-confidential, or patient-level (PHI) data are included, and no unpublished manuscripts or preprints are hosted in this repository.
 
 ---
