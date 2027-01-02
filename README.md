@@ -12,6 +12,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0005--8971--8469-A6CE39.svg)](https://orcid.org/0009-0005-8971-8469)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SabyasachiMS/healthcare-decision-intelligence/blob/main/notebooks/01_adaptive_mmm_quickstart.ipynb)
 
 **Healthcare Decision Intelligence (`hdi`)** is an open-source, modular Python analytical framework for high-stakes statistical modeling, uncertainty-aware resource allocation, cold-start prescriber targeting, partial-identification bounds, and measurement-error calibration in healthcare and specialty pharmaceutical commercial analytics.
 
